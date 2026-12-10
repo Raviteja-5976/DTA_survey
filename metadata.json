@@ -1,0 +1,6 @@
+{
+  "name": "DevTrack Career Intelligence Engine",
+  "description": "Backend assessment engine architecture, data contracts, and configuration for beginner-friendly technology career discovery at DevTrack Academy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

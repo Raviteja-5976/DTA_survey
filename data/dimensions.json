@@ -1,0 +1,167 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "These dimensions are transparent, configurable behavioral and interest constructs designed for early-stage career exploration at DevTrack Academy. They are NOT clinically or psychometrically validated diagnostic traits.",
+  "normalizationScale": {
+    "min": 0,
+    "max": 1,
+    "method": "weighted-ratio"
+  },
+  "dimensions": [
+    {
+      "id": "logical_thinking",
+      "name": "Logical Thinking",
+      "description": "Comfort following step-by-step rules, cause-and-effect sequences, and structured 'if-this-then-that' reasoning.",
+      "whyNeeded": "Separates structured rule-based engineering tracks (Software Development, Blockchain, Systems/OS) from purely open-ended visual exploration.",
+      "observableSignals": [
+        "Enjoys breaking instructions into a clear sequence of steps",
+        "Likes puzzles where clues lead to one consistent conclusion",
+        "Notices contradictions in rules or policies"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "interest"],
+      "primaryCareerAffinities": ["software-development", "blockchain-web3", "systems-os-engineering"]
+    },
+    {
+      "id": "analytical_thinking",
+      "name": "Analytical Thinking",
+      "description": "Breaking unfamiliar problems or messy information into smaller pieces to spot causes, patterns, or anomalies.",
+      "whyNeeded": "Core differentiator for investigative fields like Data Science, AI & Machine Learning, and Cybersecurity incident investigation.",
+      "observableSignals": [
+        "Likes comparing competing explanations against real evidence",
+        "Asks 'what caused this to happen?' before jumping to a fix",
+        "Enjoys investigating clues to explain a surprising outcome"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "interest", "existing_knowledge"],
+      "primaryCareerAffinities": ["data-science-analytics", "ai-ml", "cybersecurity"]
+    },
+    {
+      "id": "creative_expression",
+      "name": "Creative Expression",
+      "description": "Generating original visuals, interactive stories, playful concepts, or fresh ways to communicate ideas.",
+      "whyNeeded": "Essential to avoid forcing artistic or product-minded beginners into purely backend infrastructure tracks; distinguishes UI/UX and Mobile/Game Development.",
+      "observableSignals": [
+        "Enjoys imagining new themes, stories, layouts, or visual styles",
+        "Prefers open-ended prompts with multiple expressive possibilities",
+        "Gets excited about making tools look and feel memorable"
+      ],
+      "relatedEvidenceCategories": ["interest", "aspiration", "motivation"],
+      "primaryCareerAffinities": ["ui-ux-product-design", "mobile-game-development"]
+    },
+    {
+      "id": "design_thinking",
+      "name": "Design Thinking and Human Empathy",
+      "description": "Noticing how everyday people experience a product, where they get confused, and how to simplify things for real human needs.",
+      "whyNeeded": "Distinguishes human-centered product creators (UI/UX, Mobile/Game, Software Dev) from hardware- or infrastructure-focused tracks.",
+      "observableSignals": [
+        "Notices confusing signs, forms, or apps in daily life and thinks how to simplify them",
+        "Cares deeply about whether non-technical people feel comfortable using a tool",
+        "Prefers testing ideas with real people early"
+      ],
+      "relatedEvidenceCategories": ["interest", "reasoning", "aspiration"],
+      "primaryCareerAffinities": ["ui-ux-product-design", "mobile-game-development", "software-development"]
+    },
+    {
+      "id": "attention_to_detail",
+      "name": "Attention to Detail and Precision",
+      "description": "Carefully checking edge cases, spotting tiny inconsistencies, and ensuring accuracy before calling something finished.",
+      "whyNeeded": "Critical separator for high-rigor tracks such as Cybersecurity, Blockchain smart-rule verification, Systems/OS, and Data cleaning.",
+      "observableSignals": [
+        "Spots typos, missing steps, or small discrepancies others skim past",
+        "Checks edge cases ('what if someone enters zero or leaves this blank?')",
+        "Takes pride in clean, accurate, double-checked work"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "existing_knowledge", "motivation"],
+      "primaryCareerAffinities": ["cybersecurity", "blockchain-web3", "systems-os-engineering", "data-science-analytics"]
+    },
+    {
+      "id": "problem_solving",
+      "name": "Structured Problem-Solving",
+      "description": "Persistence in diagnosing why something is stuck or broken, testing small hypotheses, and iterating until it works.",
+      "whyNeeded": "Captures practical troubleshooting stamina across Software Development, Cloud/DevOps, Robotics, and Mobile/Game Development.",
+      "observableSignals": [
+        "Stays calm and tries different angles when a puzzle or device refuses to cooperate",
+        "Enjoys troubleshooting everyday tech or workflow snags for friends",
+        "Learns by experimenting, observing what changed, and adjusting"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "motivation"],
+      "primaryCareerAffinities": ["software-development", "cloud-devops", "robotics-iot", "mobile-game-development"]
+    },
+    {
+      "id": "technical_curiosity",
+      "name": "Technical Curiosity",
+      "description": "Intrinsic desire to peek under the hood and learn how everyday apps, machines, intelligence, or networks actually work.",
+      "whyNeeded": "Measures curiosity independent of prior coding knowledge—identifying beginners drawn to deep technical domains like Systems/OS, AI/ML, Robotics, and Cybersecurity.",
+      "observableSignals": [
+        "Wonders how autocomplete, GPS, or operating systems work behind the screen",
+        "Enjoys reading or watching explanations of how complex things are built",
+        "Feels energized rather than intimidated by unfamiliar inner mechanics"
+      ],
+      "relatedEvidenceCategories": ["interest", "motivation", "aspiration"],
+      "primaryCareerAffinities": ["systems-os-engineering", "ai-ml", "robotics-iot", "cybersecurity"]
+    },
+    {
+      "id": "systems_and_infrastructure",
+      "name": "Systems and Operational Thinking",
+      "description": "Thinking about how multiple moving parts, servers, rules, or devices connect, scale, automate, and stay reliable under load.",
+      "whyNeeded": "Specifically differentiates Cloud & DevOps, Systems/OS, and Blockchain network architecture from single-app or screen-level design.",
+      "observableSignals": [
+        "Enjoys organizing smooth workflows, checklists, or automated routines",
+        "Thinks about backups, traffic spikes, and single points of failure",
+        "Likes seeing the 'big picture' of how many parts coordinate together"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "interest", "aspiration"],
+      "primaryCareerAffinities": ["cloud-devops", "systems-os-engineering", "blockchain-web3", "robotics-iot"]
+    },
+    {
+      "id": "quantitative_and_pattern",
+      "name": "Pattern and Quantitative Comfort",
+      "description": "Comfort interpreting numbers, likelihoods, comparisons, and measurable trends in everyday situations.",
+      "whyNeeded": "Helps separate Data Science and AI/ML (and incentive modeling in Blockchain) from non-quantitative tracks without requiring advanced math knowledge.",
+      "observableSignals": [
+        "Uses averages, percentages, or comparisons naturally to make everyday decisions",
+        "Enjoys spotting numeric trends in sports, budgets, or survey polls",
+        "Feels comfortable reasoning about uncertainty and probability"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "existing_knowledge", "interest"],
+      "primaryCareerAffinities": ["data-science-analytics", "ai-ml", "blockchain-web3"]
+    },
+    {
+      "id": "physical_and_spatial",
+      "name": "Physical and Spatial Interaction",
+      "description": "Interest in tangible objects, sensors, electronics, 3D space, movement, and how software interacts with the physical world.",
+      "whyNeeded": "Crucial for cleanly identifying Robotics & IoT learners (and secondary 3D/physics Game Dev learners) who would feel trapped in purely abstract screen work.",
+      "observableSignals": [
+        "Prefers hands-on gadgets, hardware kits, or machines over purely virtual spreadsheets",
+        "Thinks comfortably about physical space, motion, sensors, and environment",
+        "Gets excited when code makes something light up, measure, or move"
+      ],
+      "relatedEvidenceCategories": ["interest", "aspiration"],
+      "primaryCareerAffinities": ["robotics-iot", "mobile-game-development"]
+    },
+    {
+      "id": "security_and_risk_mindset",
+      "name": "Risk, Trust, and Safety Awareness",
+      "description": "Questioning assumptions, spotting potential misuse or loopholes, and caring about digital safety, verification, and trust.",
+      "whyNeeded": "Primary differentiator for Cybersecurity and Blockchain/Web3, where adversarial thinking and zero-trust verification are central.",
+      "observableSignals": [
+        "Quickly spots scams, sketchy links, or loopholes in rules",
+        "Asks 'how could someone abuse or break this?' when reviewing a plan",
+        "Cares about privacy, tamper-proof records, and protecting vulnerable users"
+      ],
+      "relatedEvidenceCategories": ["reasoning", "interest", "aspiration"],
+      "primaryCareerAffinities": ["cybersecurity", "blockchain-web3"]
+    },
+    {
+      "id": "interactive_experience_focus",
+      "name": "Interactive and Everyday Product Focus",
+      "description": "Excitement about building apps, games, and tactile interfaces that people touch, play, or rely on in everyday moments.",
+      "whyNeeded": "Separates user-facing builders (Mobile & Game Dev, UI/UX, Software Dev) from behind-the-scenes infrastructure or data roles.",
+      "observableSignals": [
+        "Enjoys imagining apps or games people open on their phones daily",
+        "Cares about smooth feedback, responsiveness, and playful or handy interactions",
+        "Measures success by seeing friends or customers happily using what was built"
+      ],
+      "relatedEvidenceCategories": ["interest", "motivation", "aspiration"],
+      "primaryCareerAffinities": ["mobile-game-development", "ui-ux-product-design", "software-development"]
+    }
+  ]
+}

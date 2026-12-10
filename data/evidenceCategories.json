@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "disclaimer": "These five evidence categories remain strictly separate in both data collection and scoring so that prior exposure never masks a beginner's genuine interests, reasoning style, motivation, or aspirations.",
+  "categories": [
+    {
+      "id": "interest",
+      "name": "Interest",
+      "definition": "What activities, problems, and digital creations the learner genuinely enjoys or feels drawn to explore.",
+      "whatItMeasures": "Intrinsic curiosity and enjoyment across everyday scenarios without requiring any technical vocabulary.",
+      "scoringPolicy": "Contributes directly to dimension and career suitability scoring.",
+      "beginnerFairnessRule": "Zero coding experience can achieve full 1.0 interest signals.",
+      "contributesDirectlyToSuitability": true
+    },
+    {
+      "id": "existing_knowledge",
+      "name": "Existing Knowledge",
+      "definition": "What concepts, tools, or mental models the learner already happens to recognize today.",
+      "whatItMeasures": "Current starting point and familiarity—used to calibrate adaptive follow-up depth and readiness context notes.",
+      "scoringPolicy": "Tracked separately in the evidence profile. Never used to automatically rank an experienced coder higher in suitability than an enthusiastic beginner.",
+      "beginnerFairnessRule": "Low existing knowledge is treated as normal starting context, never as a suitability penalty.",
+      "contributesDirectlyToSuitability": false
+    },
+    {
+      "id": "reasoning",
+      "name": "Reasoning",
+      "definition": "How the learner naturally approaches unfamiliar puzzles, trade-offs, troubleshooting, and ambiguity.",
+      "whatItMeasures": "Problem-solving habits such as step-by-step deduction, anomaly spotting, empathy-first framing, or adversarial questioning.",
+      "scoringPolicy": "Contributes directly to cognitive/behavioral dimension scores and career compatibility.",
+      "beginnerFairnessRule": "All reasoning items use everyday real-life scenarios with no code syntax or prior CS knowledge.",
+      "contributesDirectlyToSuitability": true
+    },
+    {
+      "id": "motivation",
+      "name": "Motivation",
+      "definition": "What keeps the learner energized, persistent, and eager to keep learning when a task gets challenging.",
+      "whatItMeasures": "Learning drivers such as visible impact on users, solving hard mysteries, creative ownership, or building reliable systems.",
+      "scoringPolicy": "Contributes to career compatibility alignment and explains why certain environments sustain the learner.",
+      "beginnerFairnessRule": "Measures personal learning fuel rather than past achievements or grades.",
+      "contributesDirectlyToSuitability": true
+    },
+    {
+      "id": "aspiration",
+      "name": "Aspiration",
+      "definition": "What kind of problems, products, or impact the learner hopes to build or contribute to in the future.",
+      "whatItMeasures": "Longer-term direction and identity goals (e.g., protecting people, designing welcoming products, building smart machines).",
+      "scoringPolicy": "Contributes to career compatibility and frames future-oriented explanations in the final report.",
+      "beginnerFairnessRule": "Focuses on future goals anyone can imagine, independent of current skill level.",
+      "contributesDirectlyToSuitability": true
+    }
+  ]
+}

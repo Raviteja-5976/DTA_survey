@@ -1,0 +1,187 @@
+{
+  "version": "1.0.0",
+  "status": "ready",
+  "normalizationNote": "Dimension weights per career sum to 1.00 and are re-normalized at runtime so all 10 career scores stay strictly comparable on [0, 1] and [0, 100]. The existing_knowledge multiplier is permanently 0.0 so prior coding familiarity never alters career suitability.",
+  "profiles": [
+    {
+      "careerId": "ai-ml",
+      "dimensionWeights": {
+        "technical_curiosity": 0.22,
+        "quantitative_and_pattern": 0.21,
+        "analytical_thinking": 0.20,
+        "problem_solving": 0.17,
+        "creative_expression": 0.11,
+        "logical_thinking": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "blockchain-web3",
+      "dimensionWeights": {
+        "security_and_risk_mindset": 0.23,
+        "logical_thinking": 0.21,
+        "attention_to_detail": 0.19,
+        "systems_and_infrastructure": 0.17,
+        "quantitative_and_pattern": 0.11,
+        "technical_curiosity": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "software-development",
+      "dimensionWeights": {
+        "problem_solving": 0.23,
+        "logical_thinking": 0.21,
+        "interactive_experience_focus": 0.19,
+        "attention_to_detail": 0.17,
+        "design_thinking": 0.11,
+        "creative_expression": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "data-science-analytics",
+      "dimensionWeights": {
+        "analytical_thinking": 0.24,
+        "quantitative_and_pattern": 0.23,
+        "attention_to_detail": 0.19,
+        "problem_solving": 0.14,
+        "design_thinking": 0.11,
+        "technical_curiosity": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "cybersecurity",
+      "dimensionWeights": {
+        "security_and_risk_mindset": 0.25,
+        "attention_to_detail": 0.21,
+        "analytical_thinking": 0.19,
+        "technical_curiosity": 0.15,
+        "problem_solving": 0.11,
+        "systems_and_infrastructure": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "cloud-devops",
+      "dimensionWeights": {
+        "systems_and_infrastructure": 0.25,
+        "problem_solving": 0.20,
+        "logical_thinking": 0.18,
+        "attention_to_detail": 0.17,
+        "security_and_risk_mindset": 0.11,
+        "technical_curiosity": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "ui-ux-product-design",
+      "dimensionWeights": {
+        "design_thinking": 0.26,
+        "creative_expression": 0.22,
+        "interactive_experience_focus": 0.19,
+        "attention_to_detail": 0.13,
+        "problem_solving": 0.11,
+        "analytical_thinking": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "robotics-iot",
+      "dimensionWeights": {
+        "physical_and_spatial": 0.27,
+        "technical_curiosity": 0.20,
+        "problem_solving": 0.18,
+        "systems_and_infrastructure": 0.15,
+        "logical_thinking": 0.11,
+        "creative_expression": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "systems-os-engineering",
+      "dimensionWeights": {
+        "technical_curiosity": 0.23,
+        "systems_and_infrastructure": 0.22,
+        "logical_thinking": 0.19,
+        "attention_to_detail": 0.16,
+        "problem_solving": 0.11,
+        "security_and_risk_mindset": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    },
+    {
+      "careerId": "mobile-game-development",
+      "dimensionWeights": {
+        "interactive_experience_focus": 0.24,
+        "creative_expression": 0.22,
+        "problem_solving": 0.18,
+        "design_thinking": 0.16,
+        "physical_and_spatial": 0.11,
+        "logical_thinking": 0.09
+      },
+      "evidenceCategoryMultipliers": {
+        "interest": 1.0,
+        "existing_knowledge": 0.0,
+        "reasoning": 1.0,
+        "motivation": 1.0,
+        "aspiration": 1.0
+      }
+    }
+  ]
+}

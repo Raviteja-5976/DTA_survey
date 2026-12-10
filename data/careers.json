@@ -1,0 +1,306 @@
+{
+  "version": "1.0.0",
+  "description": "The ten technology career families supported by the DevTrack Academy Career Intelligence Engine. Written in beginner-friendly language for learners with zero prior coding experience.",
+  "careers": [
+    {
+      "id": "ai-ml",
+      "name": "AI and Machine Learning",
+      "shortTagline": "Teaching computers to recognize patterns, learn from examples, and make smart predictions.",
+      "overview": "People in AI and Machine Learning design systems that can spot faces in photos, translate languages, recommend music, or predict medical risks by learning from large collections of examples instead of following rigid step-by-step rules.",
+      "realWorldExamples": [
+        "Voice assistants that understand spoken questions",
+        "Spam filters that automatically separate junk email from important messages",
+        "Medical imaging tools that highlight suspicious spots on X-rays",
+        "Streaming apps that suggest movies based on what you enjoy"
+      ],
+      "typicalActivities": [
+        "Testing how well a computer model learns from real-world examples",
+        "Spotting unfair bias or weird mistakes in automated predictions",
+        "Asking 'why did the system guess that?' and refining the approach",
+        "Experimenting with new ways to turn messy text, sound, or images into useful signals"
+      ],
+      "beginnerEntryHint": "You do not need advanced calculus on day one. Curiosity about how machines 'learn' and patience for testing ideas step by step is where beginners start.",
+      "keyDimensions": [
+        "analytical_thinking",
+        "quantitative_and_pattern",
+        "technical_curiosity",
+        "problem_solving"
+      ],
+      "secondaryDimensions": [
+        "logical_thinking",
+        "creative_expression"
+      ],
+      "riasecThemes": ["Investigative", "Artistic"]
+    },
+    {
+      "id": "blockchain-web3",
+      "name": "Blockchain and Web3",
+      "shortTagline": "Building shared digital rulebooks where people can verify records and value without a central boss.",
+      "overview": "Blockchain and Web3 specialists create tamper-resistant digital ledgers and automated agreements that let strangers verify ownership, trace supply chains, or exchange digital value transparently without relying on a single company to hold the master record.",
+      "realWorldExamples": [
+        "Tracking coffee beans or medicines from farm to store so nobody can fake the history",
+        "Digital agreements that automatically release payment when delivery is verified",
+        "Tamper-proof digital certificates for university diplomas or event tickets",
+        "Community voting systems where every vote can be publicly audited"
+      ],
+      "typicalActivities": [
+        "Thinking through strict 'if-then' rules where mistakes cannot easily be undone",
+        "Checking how a system might be tricked or gamed by dishonest participants",
+        "Designing fair incentives so groups cooperate without a central referee",
+        "Balancing transparency with user privacy"
+      ],
+      "beginnerEntryHint": "Beginners who enjoy puzzles about fairness, rulebooks, trust, and 'how could someone cheat this game?' often thrive here long before writing smart contracts.",
+      "keyDimensions": [
+        "security_and_risk_mindset",
+        "logical_thinking",
+        "attention_to_detail",
+        "systems_and_infrastructure"
+      ],
+      "secondaryDimensions": [
+        "quantitative_and_pattern",
+        "technical_curiosity"
+      ],
+      "riasecThemes": ["Investigative", "Conventional", "Enterprising"]
+    },
+    {
+      "id": "software-development",
+      "name": "Software Development",
+      "shortTagline": "Turning everyday ideas into reliable apps, websites, and tools that people actually use.",
+      "overview": "Software Developers build the digital tools that power schools, hospitals, shops, and daily life. They break big ideas into clear building blocks, connect features together, and fix bugs until everything works smoothly for real users.",
+      "realWorldExamples": [
+        "An online appointment booking system for a local clinic",
+        "A school homework portal where teachers share assignments and feedback",
+        "An inventory and billing tool for a neighborhood bakery",
+        "A collaboration app that lets teammates organize tasks together"
+      ],
+      "typicalActivities": [
+        "Breaking a big goal into smaller, manageable steps",
+        "Tracing why something broke and testing a clean fix",
+        "Connecting user-facing screens with behind-the-scenes logic and data",
+        "Collaborating with designers and users to improve features over time"
+      ],
+      "beginnerEntryHint": "Anyone who enjoys building things from scratch, organizing step-by-step instructions, or fixing broken workflows can start learning software development.",
+      "keyDimensions": [
+        "problem_solving",
+        "logical_thinking",
+        "interactive_experience_focus",
+        "attention_to_detail"
+      ],
+      "secondaryDimensions": [
+        "design_thinking",
+        "creative_expression"
+      ],
+      "riasecThemes": ["Investigative", "Realistic", "Conventional"]
+    },
+    {
+      "id": "data-science-analytics",
+      "name": "Data Science and Analytics",
+      "shortTagline": "Finding clear stories, hidden trends, and smart answers inside messy real-world information.",
+      "overview": "Data Scientists and Analysts help organizations make smarter decisions by collecting scattered numbers and records, cleaning up errors, spotting meaningful trends, and explaining what the evidence actually says in plain language.",
+      "realWorldExamples": [
+        "Helping a city figure out which bus routes are overcrowded at 8 AM",
+        "Showing an online store why customers abandon their carts on Tuesdays",
+        "Helping sports coaches analyze player stamina and match strategies",
+        "Tracking seasonal electricity demand so power grids stay stable"
+      ],
+      "typicalActivities": [
+        "Comparing numbers and charts to test whether a hunch is really true",
+        "Spotting missing, duplicate, or misleading information before drawing conclusions",
+        "Turning complicated findings into simple visual charts for decision-makers",
+        "Asking sharp 'why did this change?' questions"
+      ],
+      "beginnerEntryHint": "If you enjoy comparing stats, spotting inconsistencies in claims, or turning messy spreadsheets into clear answers, you already think like a data analyst.",
+      "keyDimensions": [
+        "analytical_thinking",
+        "quantitative_and_pattern",
+        "attention_to_detail",
+        "problem_solving"
+      ],
+      "secondaryDimensions": [
+        "technical_curiosity",
+        "design_thinking"
+      ],
+      "riasecThemes": ["Investigative", "Conventional"]
+    },
+    {
+      "id": "cybersecurity",
+      "name": "Cybersecurity",
+      "shortTagline": "Protecting people, digital systems, and private information from accidents, scams, and attackers.",
+      "overview": "Cybersecurity professionals act as digital detectives and guardians. They look for weak spots before criminals find them, investigate suspicious behavior, and design practical safeguards so hospitals, banks, and everyday users stay safe online.",
+      "realWorldExamples": [
+        "Stopping fake phishing emails from tricking employees into sharing passwords",
+        "Testing a company website to find unlocked digital doors before launch",
+        "Investigating how an unauthorized person accessed a network and locking it down",
+        "Designing safer login checks that protect accounts without annoying users"
+      ],
+      "typicalActivities": [
+        "Thinking like both a defender and a curious rule-breaker to spot hidden loopholes",
+        "Noticing tiny clues in logs or unusual behavior that seem slightly 'off'",
+        "Staying calm under pressure when an urgent incident needs quick containment",
+        "Teaching everyday people safer digital habits"
+      ],
+      "beginnerEntryHint": "You do not need to be a hacker in movies to enter cybersecurity. Careful observation, skepticism toward suspicious claims, and strong attention to detail matter most.",
+      "keyDimensions": [
+        "security_and_risk_mindset",
+        "attention_to_detail",
+        "analytical_thinking",
+        "technical_curiosity"
+      ],
+      "secondaryDimensions": [
+        "problem_solving",
+        "systems_and_infrastructure"
+      ],
+      "riasecThemes": ["Investigative", "Realistic", "Conventional"]
+    },
+    {
+      "id": "cloud-devops",
+      "name": "Cloud and DevOps",
+      "shortTagline": "Keeping apps online, fast, automated, and reliable for millions of people at once.",
+      "overview": "Cloud and DevOps engineers run the invisible digital highways behind modern apps. They automate repetitive setup work, prepare backup systems so services do not crash during traffic spikes, and help software teams release updates safely.",
+      "realWorldExamples": [
+        "Making sure a ticket website does not crash when 100,000 fans log in at noon",
+        "Automating safety checks so faulty updates are stopped before reaching users",
+        "Setting up global servers so videos load smoothly anywhere in the world",
+        "Creating instant backup plans if one data center loses power"
+      ],
+      "typicalActivities": [
+        "Automating boring, repetitive manual tasks so teams make fewer mistakes",
+        "Monitoring health dashboards and tracing bottlenecks across connected services",
+        "Planning 'what if part A fails?' backup strategies",
+        "Organizing smooth workflows between builders and live operations"
+      ],
+      "beginnerEntryHint": "People who love organizing workflows, automating chores, and making sure systems run smoothly behind the scenes often find Cloud and DevOps deeply satisfying.",
+      "keyDimensions": [
+        "systems_and_infrastructure",
+        "problem_solving",
+        "logical_thinking",
+        "attention_to_detail"
+      ],
+      "secondaryDimensions": [
+        "security_and_risk_mindset",
+        "technical_curiosity"
+      ],
+      "riasecThemes": ["Realistic", "Conventional", "Investigative"]
+    },
+    {
+      "id": "ui-ux-product-design",
+      "name": "UI/UX and Product Design",
+      "shortTagline": "Designing digital products that feel clear, welcoming, accessible, and effortless to use.",
+      "overview": "UI/UX and Product Designers focus on the human side of technology. Before anyone writes code, they talk to real users, figure out where people get confused or frustrated, sketch clear screens and flows, and craft interfaces that feel natural and enjoyable.",
+      "realWorldExamples": [
+        "Redesigning a confusing government form so elderly citizens can finish it in 3 minutes",
+        "Creating the layout, buttons, colors, and navigation flow of a fitness app",
+        "Testing prototype screens with beginners to see which labels confuse them",
+        "Making an app readable and usable for people with low vision or color blindness"
+      ],
+      "typicalActivities": [
+        "Observing how people actually interact with an app or everyday machine",
+        "Simplifying cluttered steps into clean, obvious visual layouts",
+        "Sketching screen flows and testing prototypes with real feedback",
+        "Balancing visual beauty with clarity, empathy, and accessibility"
+      ],
+      "beginnerEntryHint": "You can begin practicing UX thinking today simply by noticing what frustrates you about everyday apps, ticket kiosks, or websites and sketching clearer alternatives.",
+      "keyDimensions": [
+        "design_thinking",
+        "creative_expression",
+        "interactive_experience_focus",
+        "attention_to_detail"
+      ],
+      "secondaryDimensions": [
+        "problem_solving",
+        "analytical_thinking"
+      ],
+      "riasecThemes": ["Artistic", "Social", "Investigative"]
+    },
+    {
+      "id": "robotics-iot",
+      "name": "Robotics and IoT",
+      "shortTagline": "Connecting smart sensors, motors, and software with machines in the physical world.",
+      "overview": "Robotics and Internet of Things (IoT) engineers bring software out into the real world. They combine physical parts, sensors, wireless chips, and control logic to build machines that sense temperature, move carefully, water crops, or assist people in homes and factories.",
+      "realWorldExamples": [
+        "Smart greenhouse sensors that measure soil moisture and trigger watering automatically",
+        "Warehouse robots that navigate aisles safely without bumping into workers",
+        "Wearable health bands that detect falls and alert family members",
+        "Home thermostats that learn daily routines to save electricity"
+      ],
+      "typicalActivities": [
+        "Working with physical gadgets, sensors, wiring, and real-world measurements",
+        "Debugging why something works on a desk but behaves differently outdoors",
+        "Thinking in 3D space about movement, timing, battery life, and safety",
+        "Iterating with hands-on prototypes you can touch and test"
+      ],
+      "beginnerEntryHint": "If you enjoy taking apart gadgets, building physical models, or wondering how automatic doors and drones sense the room around them, this path fits naturally.",
+      "keyDimensions": [
+        "physical_and_spatial",
+        "technical_curiosity",
+        "problem_solving",
+        "systems_and_infrastructure"
+      ],
+      "secondaryDimensions": [
+        "logical_thinking",
+        "creative_expression"
+      ],
+      "riasecThemes": ["Realistic", "Investigative"]
+    },
+    {
+      "id": "systems-os-engineering",
+      "name": "Systems Engineering and OS Development",
+      "shortTagline": "Building the core foundations—operating systems, memory, and ultra-fast engines—that all other software runs on.",
+      "overview": "Systems and OS Engineers work close to the metal of the computer. They build operating systems, file storage engines, network cores, and high-speed tools that manage memory, processor time, and hardware safely so every other app can run reliably.",
+      "realWorldExamples": [
+        "Operating system kernels like Linux, Windows, or macOS managing CPU and memory",
+        "Fast database storage engines that save millions of records without corrupting data",
+        "Browser engines that render pages quickly without freezing your laptop",
+        "Software running inside car dashboards, routers, or medical devices"
+      ],
+      "typicalActivities": [
+        "Understanding deeply how computers store data, share memory, and juggle tasks",
+        "Chasing down rare, subtle bugs that only happen under heavy stress",
+        "Squeezing out wasted time or memory so systems run fast and predictably",
+        "Reading specs carefully and designing rock-solid foundational building blocks"
+      ],
+      "beginnerEntryHint": "Curious learners who always ask 'wait, how does the computer actually do that underneath?' grow into great systems engineers over time.",
+      "keyDimensions": [
+        "technical_curiosity",
+        "systems_and_infrastructure",
+        "logical_thinking",
+        "attention_to_detail"
+      ],
+      "secondaryDimensions": [
+        "problem_solving",
+        "security_and_risk_mindset"
+      ],
+      "riasecThemes": ["Investigative", "Realistic"]
+    },
+    {
+      "id": "mobile-game-development",
+      "name": "Mobile and Game Development",
+      "shortTagline": "Crafting interactive mobile apps and playable worlds that respond immediately to touch, motion, and play.",
+      "overview": "Mobile and Game Developers build experiences people carry in their pockets or play on screens. They blend logic, animation, sound, smooth touch controls, and creative storytelling so every tap, swipe, or character movement feels responsive and fun.",
+      "realWorldExamples": [
+        "A pocket language-learning mobile app with streaks, audio, and offline lessons",
+        "An indie 2D or 3D puzzle game with physics, levels, and playful sound effects",
+        "A camera or music-making phone app that reacts smoothly in real time",
+        "Multiplayer party games that keep players synchronized on different phones"
+      ],
+      "typicalActivities": [
+        "Turning creative worlds, rules, or daily utilities into responsive interactive screens",
+        "Testing how buttons, animations, timing, and controls 'feel' in a person's hands",
+        "Balancing creative visuals and storytelling with smooth technical performance",
+        "Iterating quickly based on playtesting and user reactions"
+      ],
+      "beginnerEntryHint": "Many beginners start here by imagining a tiny phone app for daily life or inventing rules for a simple board or video game.",
+      "keyDimensions": [
+        "interactive_experience_focus",
+        "creative_expression",
+        "problem_solving",
+        "design_thinking"
+      ],
+      "secondaryDimensions": [
+        "physical_and_spatial",
+        "logical_thinking"
+      ],
+      "riasecThemes": ["Artistic", "Investigative", "Realistic"]
+    }
+  ]
+}
