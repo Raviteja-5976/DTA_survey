@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import type { EngineConfigBundle } from '../config/configLoader.ts';
 import type { ReportGenerator } from '../reporting/reportGenerator.ts';
 import type { AnswerScorer } from '../scoring/answerScorer.ts';
@@ -10,6 +9,7 @@ import {
   SessionNotFoundError,
   type SessionStore,
 } from '../session/sessionStore.ts';
+import { createSessionId } from '../session/sessionId.ts';
 import {
   ASSESSMENT_QUOTAS,
   type AdaptiveSelectionExplanation,
@@ -296,7 +296,7 @@ export class DevTrackAssessmentEngine implements CareerAssessmentEngine {
 
     const now = new Date().toISOString();
     const session: AssessmentSession = {
-      sessionId: `sess_${randomUUID()}`,
+      sessionId: createSessionId(),
       ...(request?.learnerReferenceId
         ? { learnerReferenceId: request.learnerReferenceId }
         : {}),

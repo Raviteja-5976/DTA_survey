@@ -59,6 +59,12 @@ describe('Stage 1 & 2B Assessment Engine Lifecycle', () => {
     if (!startRes.ok) return;
 
     expect(startRes.data.sessionId).toMatch(/^sess_/);
+    const secondStartRes = await engine.startAssessment();
+    expect(secondStartRes.ok).toBe(true);
+    if (secondStartRes.ok) {
+      expect(secondStartRes.data.sessionId).toMatch(/^sess_/);
+      expect(secondStartRes.data.sessionId).not.toBe(startRes.data.sessionId);
+    }
     expect(startRes.data.status).toBe('in_progress');
     expect(startRes.data.totalQuestions).toBe(20);
 
