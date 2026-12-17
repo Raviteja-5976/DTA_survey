@@ -29,6 +29,14 @@ If you are new to the project, read these in order:
 | [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md) | Research references and notes about dependency licenses; it is not a replacement for package-level license review. |
 | [`PROJECT_CLEANUP_REPORT.md`](./PROJECT_CLEANUP_REPORT.md) | Inventory findings, preserved ambiguous items, documentation work, and final verification for the cleanup task. |
 | [`FINAL_RELEASE_REPORT.md`](./FINAL_RELEASE_REPORT.md) | Current terminal presentation, security/readiness checks, validation results, and remaining limitations. |
+| [`PROJECT_FILE_AND_MODULE_GUIDE.md`](./PROJECT_FILE_AND_MODULE_GUIDE.md) | Complete module inventory, entry points, responsibilities, dependencies, and source-file relationships. |
+| [`INTEGRATION_GUIDE.md`](./INTEGRATION_GUIDE.md) | Actual in-process frontend/engine integration, typed request/response shapes, errors, and testing. No REST API is documented as implemented. |
+| [`DEPLOYMENT_GUIDE.md`](./DEPLOYMENT_GUIDE.md) | Verified and unverified deployment requirements, architecture boundaries, and safe deployment preparation steps. |
+| [`GIT_AND_REPOSITORY_GUIDE.md`](./GIT_AND_REPOSITORY_GUIDE.md) | Git tracking policy, ignored artifacts, clone/install steps, repository checks, and safe push preparation. |
+| [`PROJECT_AUDIT_AND_HANDOVER_REPORT.md`](./PROJECT_AUDIT_AND_HANDOVER_REPORT.md) | Final audit findings, changes, validation status, remaining limitations, and team handover items. |
+| [`ANNA_PROJECT_WALKTHROUGH.md`](./ANNA_PROJECT_WALKTHROUGH.md) | Beginner-friendly 10-minute project walkthrough for Anna. |
+| [`BACKEND_TEAM_DISCUSSION_QUESTIONS.md`](./BACKEND_TEAM_DISCUSSION_QUESTIONS.md) | Backend architecture, persistence, security, hosting, and ownership questions. |
+| [`FINAL_VERIFICATION_REPORT.md`](./FINAL_VERIFICATION_REPORT.md) | Second-pass verification of source, documentation, runtime, Git, slides, and remaining issues. |
 
 ## Source of truth
 

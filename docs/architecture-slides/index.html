@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevTrack Architecture Slides</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="presentation" aria-label="DevTrack architecture presentation">
+      <section class="slide active" data-slide="1" aria-label="System architecture">
+        <div class="slide-header">
+          <span class="eyebrow">DEVTRACK / 01</span>
+          <h1>System Architecture</h1>
+          <p>Actual in-process assessment architecture</p>
+        </div>
+        <div class="system-map" aria-label="Two clients call the shared assessment engine directly">
+          <div class="entry-row">
+            <article class="system-card entry-card">
+              <span class="card-kicker">BROWSER</span>
+              <strong>React / Vite client</strong>
+              <small><code>src/App.tsx</code> · questions and results UI</small>
+            </article>
+            <article class="system-card entry-card">
+              <span class="card-kicker">NODE.JS</span>
+              <strong>Terminal runner</strong>
+              <small><code>scripts/explain-assessment.ts</code> · interactive CLI</small>
+            </article>
+          </div>
+          <div class="entry-connectors" aria-hidden="true">
+            <span>↓</span><span>↓</span>
+          </div>
+          <div class="shared-engine-label">Both entry points call <code>createAssessmentEngine()</code> directly</div>
+          <section class="engine-panel" aria-label="Shared TypeScript assessment engine">
+            <div class="engine-heading">
+              <span class="card-kicker">SHARED TYPESCRIPT ENGINE</span>
+              <strong>Assessment lifecycle &amp; validation</strong>
+              <small><code>src/engine/assessmentEngine.ts</code></small>
+            </div>
+            <div class="engine-module-grid">
+              <article>
+                <strong>Adaptive selection</strong>
+                <small>Decision tree + six follow-up questions</small>
+              </article>
+              <article>
+                <strong>Answer &amp; career scoring</strong>
+                <small>Dimensions, weights, all ten rankings</small>
+              </article>
+              <article>
+                <strong>Confidence &amp; report</strong>
+                <small>Evidence sufficiency and explanations</small>
+              </article>
+            </div>
+          </section>
+          <div class="data-connectors" aria-hidden="true">
+            <span>↑ JSON config is loaded</span><span>↓ session and report persisted</span>
+          </div>
+          <div class="data-row">
+            <article class="system-card data-card">
+              <span class="card-kicker">CONFIGURATION</span>
+              <strong>JSON data</strong>
+              <small>Questions · dimensions · careers · weights</small>
+            </article>
+            <article class="system-card data-card">
+              <span class="card-kicker">SESSION STATE</span>
+              <strong>In-memory store</strong>
+              <small>Versioned per-process sessions; not a database</small>
+            </article>
+          </div>
+          <div class="results-arrow" aria-hidden="true">↓</div>
+          <div class="results-bar">
+            <strong>Assessment report</strong>
+            <span>10 ranked careers · evidence · confidence · explanations</span>
+          </div>
+        </div>
+        <aside class="note">
+          <strong>Not implemented</strong>
+          <span>REST API · database · authentication</span>
+        </aside>
+      </section>
+
+      <section class="slide" data-slide="2" aria-label="Application workflow" hidden>
+        <div class="slide-header">
+          <span class="eyebrow">DEVTRACK / 02</span>
+          <h1>Application Workflow</h1>
+          <p>From startup to an explainable report</p>
+        </div>
+        <div class="workflow-intro">
+          <strong>14 common + 6 adaptive = 20 questions</strong>
+          <span>The engine chooses the adaptive set after the common answers are recorded.</span>
+        </div>
+        <div class="workflow-grid" aria-label="Eight-step assessment sequence">
+          <article><span>01</span><div><strong>Start assessment</strong><small>Create a fresh session and load configuration.</small></div></article>
+          <article><span>02</span><div><strong>Load 14 common</strong><small>Show the configured common questions in order.</small></div></article>
+          <article><span>03</span><div><strong>Validate &amp; record</strong><small>Check the active question and option; save each answer.</small></div></article>
+          <article><span>04</span><div><strong>Select six adaptive</strong><small>Choose six unique follow-ups based on common evidence.</small></div></article>
+          <article><span>05</span><div><strong>Answer adaptive set</strong><small>Submit the selected six questions to reach 20 answers.</small></div></article>
+          <article><span>06</span><div><strong>Calculate dimensions</strong><small>Normalize answer signals across 12 dimensions.</small></div></article>
+          <article><span>07</span><div><strong>Rank ten careers</strong><small>Apply each career’s configured dimension weights.</small></div></article>
+          <article><span>08</span><div><strong>Generate &amp; display</strong><small>Build the evidence-aware report and show results.</small></div></article>
+        </div>
+      </section>
+
+      <section class="slide" data-slide="3" aria-label="Current implementation vs future backend" hidden>
+        <div class="slide-header">
+          <span class="eyebrow">DEVTRACK / 03</span>
+          <h1>Current vs Future Backend</h1>
+          <p>Implemented components and architecture decisions still to be made</p>
+        </div>
+        <div class="comparison-grid" aria-label="Current implementation compared with future backend options">
+          <article class="comparison-card current">
+            <span class="comparison-label">IMPLEMENTED NOW</span>
+            <h2>In-process assessment</h2>
+            <ul>
+              <li>React/Vite browser client</li>
+              <li>TypeScript assessment engine</li>
+              <li>JSON question and career configuration</li>
+              <li>In-memory, versioned sessions</li>
+              <li>Terminal runner in Node.js</li>
+              <li>Deterministic scoring and reporting</li>
+            </ul>
+          </article>
+          <div class="comparison-divider" aria-hidden="true">
+            <span>Future decision</span>
+            <strong>→</strong>
+          </div>
+          <article class="comparison-card future">
+            <span class="comparison-label">NOT IMPLEMENTED</span>
+            <h2>Separate backend option</h2>
+            <ul>
+              <li>HTTP API and CORS policy</li>
+              <li>Durable session/database storage</li>
+              <li>Authentication and authorization</li>
+              <li>Production logging and deployment</li>
+              <li>AI/ML integration only if separately approved</li>
+            </ul>
+          </article>
+        </div>
+        <aside class="note warning">
+          <strong>Boundary</strong>
+          <span>Future backend components are proposals, not existing repository modules.</span>
+        </aside>
+      </section>
+    </main>
+
+    <nav class="controls" aria-label="Slide controls">
+      <button id="previous" type="button" aria-label="Previous slide">← Previous</button>
+      <div class="progress" aria-label="Slide position">
+        <span id="slideNumber">1</span> / <span id="slideTotal">3</span>
+      </div>
+      <button id="next" type="button" aria-label="Next slide">Next →</button>
+    </nav>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

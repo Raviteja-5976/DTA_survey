@@ -120,7 +120,7 @@ The project has no `public/` or `src/components/` directory; none is needed for 
 ## 11. Prerequisites
 
 - Windows PowerShell and VS Code.
-- Node.js and npm. The current workspace was previously exercised with Node.js 24.22.1; `package.json` does not declare an `engines` range.
+- Node.js and npm. The current workspace was verified with Node.js 24.22.1. `package.json` does not declare an `engines` range or pinned Node/npm versions.
 - Dependencies installed from the project root.
 
 ## 12. Installation
@@ -158,9 +158,9 @@ The repository contains a React/Vite dashboard entry point. The package script i
 npm.cmd run dev
 ```
 
-Vite is configured for port `3000`. A production bundle was generated successfully in the latest local validation, but the browser application has not been verified end to end. Vite reported that `node:crypto`, imported by the assessment engine, was externalized for browser compatibility. Treat the build as a bundling check, not proof that the dashboard runs correctly in a browser. Do not bypass Windows Application Control if it blocks a future run. See [`docs/VALIDATION_REPORT.md`](./docs/VALIDATION_REPORT.md) for the latest observed results.
+Vite is configured for port `3000`. The latest local browser test successfully loaded the React dashboard after replacing `node:crypto` session-ID generation with a Web Crypto-compatible helper. The complete 20-question browser workflow, ten-career results, restart flow, and calculation expanders were verified. Treat the production build as an additional bundling check, not a replacement for browser testing. Do not bypass Windows Application Control if it blocks a future run.
 
-The engine imports Node.js functionality and uses an in-memory store. The dashboard also reads internal engine diagnostics. Treat it as a local demonstration, not a ready-made browser-to-backend integration contract.
+The engine uses Web Crypto-compatible session-ID generation and an in-memory store. The dashboard also reads internal engine diagnostics. Treat it as a local demonstration, not a ready-made browser-to-backend integration contract.
 
 ## 15. Lint, tests, and build
 
@@ -175,7 +175,7 @@ Available package scripts:
 | `npm.cmd run dev` | Vite development server. |
 | `npm.cmd run preview` | Vite preview server; normally used after a successful build. |
 
-In the latest local validation, lint, all 51 Vitest tests, and the production build passed. The build emitted a `node:crypto` browser-compatibility warning, and neither the Vite development server nor browser behavior was verified. See the validation report for exact results and limits.
+In the latest local validation, lint, all 51 Vitest tests, and the production build passed. The Vite development server also started and the browser dashboard completed the 20-question workflow, restarted successfully, and returned ten career rows. No browser `node:crypto` error was observed. See the final verification report for exact results and limits.
 
 ## 16. How scoring works
 
@@ -223,19 +223,29 @@ Career results:
 
 The terminal audit contains recorded output from actual scripted runs: [`docs/TERMINAL_ASSESSMENT_AUDIT.md`](./docs/TERMINAL_ASSESSMENT_AUDIT.md).
 
+## Architecture slides
+
+Open the three-slide presentation in a browser from Windows PowerShell:
+
+```powershell
+Start-Process .\docs\architecture-slides\index.html
+```
+
+It requires no build step or package installation beyond the project files. Use Previous/Next, the arrow keys, `Home`, or `End` to navigate.
+
 ## 20. Limitations
 
 - The scores and weights are transparent engineering heuristics, not empirically calibrated career predictions or validated psychometric measurements.
 - The default session store is in-memory, single-process, and non-durable.
 - The engine API is TypeScript-only; there is no HTTP or REST service.
-- The Node-oriented engine and browser dashboard have not passed a successful production build and browser end-to-end verification in this environment.
+- The browser runtime now uses a Web Crypto-compatible session-ID helper, so browser startup and the 20-question workflow passed locally. Production deployment and browser compatibility across every supported browser are still not established.
 - The dashboard's calculation panels access internal engine details and are not a public frontend contract.
 - No trained ML model, clustering, or LLM scoring is implemented.
 - No root `LICENSE` file or project license declaration is present.
 
 ## 21. Current development status
 
-The assessment source, JSON configuration, tests, terminal runner, and dashboard source are present. The current terminal runner has a concise student report by default and an optional detailed trace. Lint, the test suite, and the local production build passed in the latest validation; browser behavior remains unverified. See [`docs/VALIDATION_REPORT.md`](./docs/VALIDATION_REPORT.md).
+The assessment source, JSON configuration, tests, terminal runner, and dashboard source are present. The terminal runner has a concise student report by default and an optional detailed trace. Lint, the test suite, the local production build, and a local 20-question browser run have passed. Production hosting and broad browser compatibility remain unverified.
 
 ## 22. Possible future improvements
 
@@ -249,6 +259,12 @@ The assessment source, JSON configuration, tests, terminal runner, and dashboard
 ## 23. Documentation
 
 - [Documentation index](./docs/README.md)
+- [Project file and module guide](./docs/PROJECT_FILE_AND_MODULE_GUIDE.md)
+- [Frontend-backend integration guide](./docs/INTEGRATION_GUIDE.md)
+- [Deployment guide](./docs/DEPLOYMENT_GUIDE.md)
+- [Git and repository guide](./docs/GIT_AND_REPOSITORY_GUIDE.md)
+- [Architecture slides](./docs/architecture-slides/index.html)
+- [Final project audit and handover report](./docs/PROJECT_AUDIT_AND_HANDOVER_REPORT.md)
 - [Architecture](./docs/ARCHITECTURE.md)
 - [Algorithm explanation](./docs/ALGORITHM_EXPLANATION.md)
 - [Question bank](./docs/QUESTION_BANK.md)

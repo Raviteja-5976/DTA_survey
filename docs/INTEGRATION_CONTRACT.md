@@ -1,6 +1,6 @@
 # Integration Contract — DevTrack Career Intelligence Engine
 
-> **Important Scope Notice:** This contract defines **TypeScript engine operations** exposed by `DevTrackAssessmentEngine` / `CareerAssessmentEngine` (`src/index.ts`). **These are NOT implemented HTTP/REST endpoints.** The engine imports Node.js functionality and uses an in-memory default store; browser bundling and production deployment are not verified. A future backend adapter must wrap these methods, persist sessions as required, and serialize their DTOs.
+> **Important Scope Notice:** This contract defines **TypeScript engine operations** exposed by `DevTrackAssessmentEngine` / `CareerAssessmentEngine` (`src/index.ts`). **These are NOT implemented HTTP/REST endpoints.** The engine uses a browser/Node-compatible session-ID helper and an in-memory default store; browser workflow verification passed locally, while production deployment remains unverified. A future backend adapter must wrap these methods, persist sessions as required, and serialize their DTOs.
 
 ---
 
