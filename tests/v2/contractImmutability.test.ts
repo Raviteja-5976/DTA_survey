@@ -395,6 +395,7 @@ describe('V2 exports — inventory guard', () => {
         'contract/questionTypes.EXPERIENCE_LEVELS',
         'contract/questionTypes.REVIEW_ROLES',
         'contract/questionTypes.REVIEW_DECISIONS',
+        'contract/questionTypes.REVISION_STATUSES',
         'contract/questionTypes.ALLOWED_TYPES_BY_CHANNEL',
         'contract/responseTypes.RESPONSE_STATUSES',
         'contract/responseTypes.ANSWER_FIELD_BY_TYPE',

@@ -178,3 +178,33 @@ export function hashData(value: unknown): string {
 export function policyHash(policy: SelectionPolicy): string {
   return hashData(policy);
 }
+
+/** Policies created by snapshotPolicy, with their hash (they are deeply frozen, so the hash cannot go stale). */
+const SNAPSHOT_HASHES = new WeakMap<SelectionPolicy, string>();
+
+function deepFrozenCopy(value: unknown): unknown {
+  if (Array.isArray(value)) return Object.freeze(value.map(deepFrozenCopy));
+  if (typeof value === 'object' && value !== null) {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value)) out[key] = deepFrozenCopy((value as Record<string, unknown>)[key]);
+    return Object.freeze(out);
+  }
+  return value;
+}
+
+/**
+ * A deeply frozen copy of `policy` that the caller does not own. The adaptive
+ * engine keeps only this snapshot, so later changes to the caller's object
+ * cannot change the engine's behaviour or make its policy hash inconsistent.
+ */
+export function snapshotPolicy(policy: SelectionPolicy): SelectionPolicy {
+  if (SNAPSHOT_HASHES.has(policy)) return policy;
+  const snapshot = deepFrozenCopy(policy) as SelectionPolicy;
+  SNAPSHOT_HASHES.set(snapshot, policyHash(snapshot));
+  return snapshot;
+}
+
+/** The current hash of `policy` (cached for snapshots, recomputed for any other object). */
+export function currentPolicyHash(policy: SelectionPolicy): string {
+  return SNAPSHOT_HASHES.get(policy) ?? policyHash(policy);
+}

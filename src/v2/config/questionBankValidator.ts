@@ -7,6 +7,7 @@ import {
   QUESTION_TYPES,
   REVIEW_DECISIONS,
   REVIEW_ROLES,
+  REVISION_STATUSES,
   type QuestionBank,
   type QuestionBankIssue,
   type QuestionBankValidationCode,
@@ -15,6 +16,7 @@ import {
 } from '../contract/questionTypes.ts';
 import type { ScoringChannel, V2Config } from '../contract/types.ts';
 import { assertValidV2Config } from './validator.ts';
+import { rationaleProblem } from '../review/reviewIntegrity.ts';
 import {
   IssueCollector,
   copyData,
@@ -110,7 +112,7 @@ const ALLOWED_FIELDS = {
   bank: ['schemaVersion', 'questions'],
   questionCommon: ['id', 'type', 'evidenceTypeId', 'text', 'metadata', 'rubric'],
   metadata: ['version', 'status', 'pool', 'author', 'enemyGroup', 'reviews'],
-  review: ['reviewerId', 'role', 'decision', 'date'],
+  review: ['reviewerId', 'role', 'decision', 'date', 'recordId', 'questionId', 'questionVersion', 'expertise', 'rationale', 'revisionStatus', 'supersedes', 'contentHash'],
   rubric: ['purpose', 'keyingRationale'],
   measurement: ['targetId', 'pole'],
   scale: ['points', 'anchors'],
@@ -303,20 +305,42 @@ function validateMetadata(question: UnknownRecord, path: string, issues: Issues)
       );
     }
   }
-  readEnum(metadata, 'status', metaPath, QUESTION_STATUSES, issues);
+  const status = readEnum(metadata, 'status', metaPath, QUESTION_STATUSES, issues);
   readEnum(metadata, 'pool', metaPath, QUESTION_POOLS, issues);
   const author = readString(metadata, 'author', metaPath, issues);
+  const currentVersion = Number.isSafeInteger(metadata.version) ? (metadata.version as number) : undefined;
+  const questionId = typeof question.id === 'string' ? question.id : undefined;
 
   if (hasOwn(metadata, 'enemyGroup')) {
     readId(metadata, metaPath, issues, 'enemyGroup');
   }
 
-  if (!hasOwn(metadata, 'reviews')) return;
+  // A status that claims a review needs a review record behind it. (Neither
+  // status reaches students: the student gate also needs expert-review evidence.)
+  const claimsReview = status === 'reviewed' || status === 'active';
+  const requireReviewRecord = (): void => {
+    issues.add(
+      'REVIEW_RECORD_REQUIRED',
+      `${metaPath}.status`,
+      `Status "${status}" says the question was reviewed, but no reviewer's latest record is an approval of the current version with written reasons, or a reviewer's latest record still asks for changes. Add the review to "reviews", or set the status to "draft".`
+    );
+  };
+
+  if (!hasOwn(metadata, 'reviews')) {
+    if (claimsReview) requireReviewRecord();
+    return;
+  }
   const reviews = metadata.reviews;
   if (!Array.isArray(reviews)) {
     issues.add('INVALID_TYPE', `${metaPath}.reviews`, `"reviews" must be an array (found ${describeType(reviews)}).`);
     return;
   }
+  const inconsistent = (fieldPath: string, message: string): void => issues.add('REVIEW_RECORD_INCONSISTENT', fieldPath, message);
+  const earlierRecords = new Map<string, string | undefined>();
+  // Each reviewer's latest position (history is oldest first). A review claim needs a STANDING approval:
+  // the reviewer's latest record approves the current version with a usable rationale (the same record
+  // rules the student release gate uses), and no reviewer's latest record asks for changes.
+  const latestByReviewer = new Map<string, { decision: string | undefined; version: number | undefined; rationaleOk: boolean; role: string | undefined; legacy: boolean }>();
   for (let i = 0; i < reviews.length; i += 1) {
     const review: unknown = hasOwnIndex(reviews, i) ? reviews[i] : undefined;
     const reviewPath = `${metaPath}.reviews[${i}]`;
@@ -326,8 +350,67 @@ function validateMetadata(question: UnknownRecord, path: string, issues: Issues)
     }
     checkAllowedFields(review, reviewPath, ALLOWED_FIELDS.review, 'review', issues);
     const reviewerId = readString(review, 'reviewerId', reviewPath, issues);
-    readEnum(review, 'role', reviewPath, REVIEW_ROLES, issues);
-    readEnum(review, 'decision', reviewPath, REVIEW_DECISIONS, issues);
+    const role = readEnum(review, 'role', reviewPath, REVIEW_ROLES, issues);
+    const decision = readEnum(review, 'decision', reviewPath, REVIEW_DECISIONS, issues);
+    if (reviewerId !== undefined) {
+      const legacy = !hasOwn(review, 'questionVersion') && !hasOwn(review, 'rationale');
+      latestByReviewer.set(normalisedId(reviewerId), { decision, version: Number.isSafeInteger(review.questionVersion) ? (review.questionVersion as number) : undefined, rationaleOk: legacy || rationaleProblem(review.rationale) === undefined, role, legacy });
+    }
+
+    // Optional audit fields: checked whenever present (never required here).
+    if (hasOwn(review, 'recordId')) {
+      const recordId = readId(review, reviewPath, issues, 'recordId');
+      if (recordId !== undefined) {
+        if (earlierRecords.has(recordId)) {
+          issues.add('DUPLICATE_ID', `${reviewPath}.recordId`, `Review record ID ${describeValue(recordId)} is used twice in this question's history. Each record needs its own ID; add a new record instead of reusing one.`);
+        } else {
+          earlierRecords.set(recordId, reviewerId);
+        }
+      }
+    }
+    if (hasOwn(review, 'questionId')) {
+      const reviewed = readString(review, 'questionId', reviewPath, issues);
+      if (reviewed !== undefined && questionId !== undefined && reviewed !== questionId) {
+        inconsistent(`${reviewPath}.questionId`, `This review is for question ${describeValue(reviewed)} but is stored on question ${describeValue(questionId)}.`);
+      }
+    }
+    if (hasOwn(review, 'questionVersion')) {
+      const reviewedVersion = review.questionVersion;
+      if (!Number.isSafeInteger(reviewedVersion) || (reviewedVersion as number) < 1) {
+        issues.add('INVALID_VERSION', `${reviewPath}.questionVersion`, `"questionVersion" must be a positive integer no greater than ${Number.MAX_SAFE_INTEGER} (found ${describeValue(reviewedVersion)}).`);
+      } else if (currentVersion !== undefined && (reviewedVersion as number) > currentVersion) {
+        inconsistent(`${reviewPath}.questionVersion`, `This review is for version ${String(reviewedVersion)}, but the question is only at version ${currentVersion}. A review cannot be of a version that does not exist yet.`);
+      }
+    }
+    if (hasOwn(review, 'expertise')) readString(review, 'expertise', reviewPath, issues);
+    if (hasOwn(review, 'rationale')) {
+      const rationale = readString(review, 'rationale', reviewPath, issues);
+      const problem = rationale === undefined ? undefined : rationaleProblem(rationale);
+      if (problem !== undefined) inconsistent(`${reviewPath}.rationale`, `The rationale cannot serve as written reasons: ${problem}.`);
+    }
+    if (hasOwn(review, 'contentHash')) {
+      const hash = readString(review, 'contentHash', reviewPath, issues);
+      if (hash !== undefined && !/^[0-9a-f]{64}$/.test(hash)) inconsistent(`${reviewPath}.contentHash`, '"contentHash" must be 64 lowercase hexadecimal characters (a SHA-256 from questionContentHash).');
+    }
+    if (hasOwn(review, 'revisionStatus')) {
+      const revision = readEnum(review, 'revisionStatus', reviewPath, REVISION_STATUSES, issues);
+      if ((decision === 'approved' && revision === 'required') || (decision === 'changes_requested' && revision !== undefined && revision !== 'required')) {
+        inconsistent(`${reviewPath}.revisionStatus`, `Decision "${decision}" cannot have revision status "${revision}". Approved records use "none_required" or "completed"; "changes_requested" records use "required".`);
+      }
+    }
+    if (hasOwn(review, 'supersedes')) {
+      const earlier = readId(review, reviewPath, issues, 'supersedes');
+      const recordId = typeof review.recordId === 'string' ? review.recordId : undefined;
+      if (earlier !== undefined) {
+        // Only records listed BEFORE this one count, so history can only grow forwards.
+        const priorReviewer = earlier === recordId ? undefined : earlierRecords.get(earlier);
+        if (!earlierRecords.has(earlier) || earlier === recordId) {
+          inconsistent(`${reviewPath}.supersedes`, `"supersedes" names ${describeValue(earlier)}, which is not an earlier record in this question's history.`);
+        } else if (priorReviewer !== reviewerId) {
+          inconsistent(`${reviewPath}.supersedes`, `A reviewer can only follow up their own earlier record; ${describeValue(earlier)} belongs to another reviewer.`);
+        }
+      }
+    }
     const date = readString(review, 'date', reviewPath, issues);
     if (date !== undefined && !isValidCalendarDate(date)) {
       issues.add(
@@ -336,7 +419,7 @@ function validateMetadata(question: UnknownRecord, path: string, issues: Issues)
         `Review date ${describeValue(date)} is not a real calendar date. Use YYYY-MM-DD with a valid month (01–12) and day for that month, e.g. "2028-02-29" exists but "2027-02-29" does not.`
       );
     }
-    if (reviewerId !== undefined && author !== undefined && reviewerId === author) {
+    if (reviewerId !== undefined && author !== undefined && normalisedId(reviewerId) === normalisedId(author)) {
       issues.add(
         'REVIEWER_IS_AUTHOR',
         `${reviewPath}.reviewerId`,
@@ -344,6 +427,21 @@ function validateMetadata(question: UnknownRecord, path: string, issues: Issues)
       );
     }
   }
+  if (claimsReview) {
+    const positions = [...latestByReviewer.values()];
+    // A legacy record with no questionVersion and no rationale (written before the audit fields existed)
+    // still supports this content-review status, which never reaches students; the student release
+    // gate (reviewIntegrity.ts) rejects such records. A record that states a version must approve the
+    // CURRENT version, and a record that has a rationale must pass the same rationale rule as the gate.
+    const standing = positions.some((p) => p.decision === 'approved' && p.role !== undefined && (p.version === undefined ? p.legacy : p.version === currentVersion) && p.rationaleOk);
+    const objection = positions.some((p) => p.decision === 'changes_requested');
+    if (!standing || objection) requireReviewRecord();
+  }
+}
+
+/** Reviewer and author IDs are compared trimmed and case-insensitively, so "syn-a " and "SYN-A" are the same person. */
+function normalisedId(id: string): string {
+  return id.trim().toLowerCase();
 }
 
 /**

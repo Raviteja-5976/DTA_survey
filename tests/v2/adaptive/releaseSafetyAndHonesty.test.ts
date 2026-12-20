@@ -118,10 +118,41 @@ describe('fixed-form V2 terminal (cli/main.ts) needs the development flag', () =
 });
 
 describe('rendered report: low evidence is never presented as strong evidence', () => {
-  it('a career supported by one answer is an "early sign", not a leading direction', () => {
+  it('a career supported by one answer is an "early sign" in the rendered report, never a leading direction', () => {
+    // Positive early-sign path (restored 2026-12-20, verification finding F-5): consistent answers, but
+    // Mobile apps gets one answer ("Very much") and every later Mobile apps question is skipped.
+    const base = interestRespondent({ mobile_apps: 5, server_apis: 5 });
+    let mobileSeen = 0;
+    const oneMobileAnswer: Respondent = (item, position, allow) => {
+      if (item.channel === 'domain' && item.targetId === 'mobile_apps' && (mobileSeen += 1) > 1) return { itemId: item.id, status: 'skipped' };
+      return base(item, position, allow);
+    };
+    const engine = engineFor('demo-1');
+    const result = runSynthetic(engine, 'demo-1', oneMobileAnswer);
+    expect(['adequate', 'limited']).toContain(result.report.quality.verdict);
+    const mobile = result.report.careers.find((c) => c.careerId === 'mobile-engineering')!;
+    expect(mobile.fewAnswers).toBe(true);
+    expect(mobile.coreEvidence.map((e) => e.answered)).toEqual([1]);
+    const text = renderAdaptiveReport(result.report, { width: 2000, names: targetNames(engine) });
+    expect(line(text, 'Leading directions:')).toBe('Leading directions: Backend Engineer');
+    expect(line(text, 'Early signs, based on a single answer in a core area (not strong evidence):')).toBe('Early signs, based on a single answer in a core area (not strong evidence): Mobile Engineering');
+    expect(text).toContain('EARLY SIGNS - based on a single answer in a core area (not strong evidence)');
+    expect(text).toContain('A core area of this career has only one answer, so this is an early sign, not strong evidence.');
+    // The early-sign group comes after "OTHER CAREER DIRECTIONS", never under "YOUR LEADING DIRECTIONS".
+    const leadingSection = text.slice(text.indexOf('YOUR LEADING DIRECTIONS'), text.indexOf('OTHER CAREER DIRECTIONS'));
+    expect(leadingSection).not.toContain('Mobile Engineering');
+    expect(text.indexOf('EARLY SIGNS -')).toBeGreaterThan(text.indexOf('OTHER CAREER DIRECTIONS'));
+  });
+
+  it('with too few answers, a single-answer career is withheld ("not suggested"), not shown as an early sign or a leading direction', () => {
     const text = reportText('demo-1', randomRespondent('g', 0.85, 0.05));
-    expect(line(text, 'Leading directions:')).toBe('Leading directions: none');
-    expect(line(text, 'Early signs, based on a single answer in a core area (not strong evidence):')).toContain('Mobile Engineering');
+    // Changed 2026-12-20 (response-quality check): with most questions skipped, the evidence is
+    // insufficient, so even the single-answer "early sign" is withheld and listed as not suggested.
+    // Retitled 2026-12-20 (verification F-5): the old title described the positive path tested above.
+    expect(line(text, 'Leading directions:')).toBe('Leading directions: none suggested (see the overall summary for why)');
+    expect(text).not.toContain('Early signs, based on a single answer');
+    expect(line(text, 'Not suggested, because the answers cannot support a suggestion (shown for completeness):')).toContain('Mobile Engineering');
+    expect(text).toContain('OVERALL: NOT ENOUGH ANSWERS TO SUGGEST A DIRECTION.');
     expect(text).toContain('A core area of this career has only one answer, so this is an early sign, not strong evidence.');
   });
 

@@ -9,7 +9,7 @@
 ## Before the session (2 minutes)
 
 - [ ] Open PowerShell or Windows Terminal in the repository root. Node 22.18+ or 24 is required.
-- [ ] Optional, to confirm everything still passes: `npm.cmd test`. Expect 1,090 passing tests.
+- [ ] Optional, to confirm everything still passes: `npm.cmd test`. Expect 1,253 passing tests (count as of 2026-12-20).
 - [ ] Widen the terminal window: text wraps to its width.
 
 ## Demonstration 1: scripted session (3 minutes)
@@ -98,7 +98,7 @@ node src/v2/cli/adaptive.ts --explain
   - uniform answers give "no clear preference";
   - careers that share evidence are named.
 - **Safe release gate:** draft questions and diagnostics are available only with `--dev-demo`.
-- **Test suite:** 1,090 automated tests, plus typecheck, lint and build all pass. The structured engine output was byte-identical before and after the presentation redesign.
+- **Test suite:** 1,253 automated tests (2026-12-20; 1,090 when this checklist was written), plus typecheck, lint and build all pass. The structured engine output was byte-identical before and after the presentation redesign.
 
 ## Known limitations
 

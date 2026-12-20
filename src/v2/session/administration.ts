@@ -22,6 +22,7 @@ import {
   type UnknownRecord,
 } from '../config/validationPrimitives.ts';
 import { validateV2Config } from '../config/validator.ts';
+import { bankIdentity, studentReleaseProblems } from '../review/releaseGate.ts';
 import type { Question } from '../contract/questionTypes.ts';
 import type { QuestionResponse, ResponseIssue, SkippedResponse } from '../contract/responseTypes.ts';
 import {
@@ -29,6 +30,7 @@ import {
   type AdministrationContext,
   type AdministrationLoadResult,
   type AdministrationPolicy,
+  type AdministrationRelease,
   type AssessmentSession,
   type SessionIssue,
   type SessionProgress,
@@ -42,6 +44,40 @@ const SESSION_FIELDS = ['sessionId', 'formId', 'formVersion', 'bankReference', '
 
 /** Skipping is allowed unless the caller's policy says otherwise (an open pilot decision). */
 export const DEFAULT_ADMINISTRATION_POLICY: AdministrationPolicy = Object.freeze({ allowSkip: true });
+
+/**
+ * Explicit development authorisation for loadAdministration. Without it (the
+ * default) a context is at STUDENT release level and loads only questions that
+ * pass the student release gate (src/v2/review/releaseGate.ts) — today none do.
+ * Matched by identity: a string or a look-alike object is not authorisation.
+ * Development contexts may contain DRAFT questions and are never for real students.
+ */
+export const DEVELOPMENT_RELEASE: Readonly<{ release: 'development'; notForStudents: true }> = Object.freeze({ release: 'development', notForStudents: true });
+
+/** Contexts created by loadAdministration, with the release level they were loaded at. */
+const SEALED_CONTEXTS = new WeakMap<AdministrationContext, AdministrationRelease>();
+
+/**
+ * Why the context may not run a session (undefined when it may). A development
+ * context always may. A student context must be one loadAdministration built
+ * (it already passed the release gate); a hand-built or copied context is refused.
+ */
+function releaseProblem(context: AdministrationContext): string | undefined {
+  const sealed = SEALED_CONTEXTS.get(context);
+  if (sealed === 'development' || (sealed === undefined && isRecord(context) && context.release === 'development')) return undefined;
+  if (sealed === 'student') return undefined;
+  return 'this administration context was not created by loadAdministration, so it is not cleared for student release. Load it with loadAdministration (or pass DEVELOPMENT_RELEASE for a development demonstration).';
+}
+
+function assertReleasable(context: AdministrationContext, caller: string): void {
+  const problem = releaseProblem(context);
+  if (problem !== undefined) throw new RangeError(`${caller}: ${problem}`);
+}
+
+function releaseIssue(context: AdministrationContext): SessionIssue[] | undefined {
+  const problem = releaseProblem(context);
+  return problem === undefined ? undefined : [{ code: 'RELEASE_BLOCKED', path: 'context', message: problem }];
+}
 
 function frozen<T>(value: T): T {
   const copy = copyData(value);
@@ -67,8 +103,10 @@ export function loadAdministration(
   config: unknown,
   bank: unknown,
   form: unknown,
-  policy?: AdministrationPolicy
+  policy?: AdministrationPolicy,
+  authorisation?: unknown
 ): AdministrationLoadResult {
+  const release: AdministrationRelease = authorisation === DEVELOPMENT_RELEASE ? 'development' : 'student';
   const checkedPolicy = readPolicy(policy);
   if (checkedPolicy === undefined) {
     return { ok: false, issues: [{ code: 'INVALID_POLICY', path: 'policy', message: 'Policy must be an object with a boolean "allowSkip" and no other fields.' }] };
@@ -92,16 +130,25 @@ export function loadAdministration(
     if (question === undefined) throw new Error(`Internal error: verified form question ${ref.questionId} is missing from the bank.`);
     return question;
   });
-  return {
-    ok: true,
-    context: Object.freeze({
-      config: configResult.config,
-      bank: bankResult.bank,
-      form: formResult.form,
-      questions: Object.freeze(questions),
-      policy: checkedPolicy,
-    }),
-  };
+  if (release === 'student') {
+    // Student release: every form question must pass the same gate as the adaptive engine.
+    const bankHash = bankIdentity(bankResult.bank);
+    const blocked = questions.flatMap((question, index) => {
+      const problems = studentReleaseProblems(question, bankHash);
+      return problems.length === 0 ? [] : [{ code: 'RELEASE_BLOCKED' as const, path: `form.questions[${index}]`, message: `Question ${describeValue(question.id)} is not cleared for student release: ${problems[0]}.` }];
+    });
+    if (blocked.length > 0) return { ok: false, issues: blocked };
+  }
+  const context: AdministrationContext = Object.freeze({
+    config: configResult.config,
+    bank: bankResult.bank,
+    form: formResult.form,
+    questions: Object.freeze(questions),
+    policy: checkedPolicy,
+    release,
+  });
+  SEALED_CONTEXTS.set(context, release);
+  return { ok: true, context };
 }
 
 function formQuestionIds(context: AdministrationContext): string[] {
@@ -115,6 +162,7 @@ export function getFormQuestion(context: AdministrationContext, questionId: stri
 
 /** Starts an in-progress session with no responses. */
 export function startSession(context: AdministrationContext, sessionId: string = createSessionId()): AssessmentSession {
+  assertReleasable(context, 'startSession');
   if (typeof sessionId !== 'string' || !ID_PATTERN.test(sessionId)) {
     throw new TypeError(`startSession: session ID must match ${String(ID_PATTERN)} (found ${describeValue(sessionId)}).`);
   }
@@ -161,6 +209,8 @@ function withState(session: AssessmentSession, state: SessionState, responses: r
  */
 export function recordResponse(context: AdministrationContext, session: AssessmentSession, input: unknown): SessionResult {
   assertBelongs(context, session, 'recordResponse');
+  const blockedRecord = releaseIssue(context);
+  if (blockedRecord !== undefined) return { ok: false, issues: blockedRecord };
   if (session.state !== 'in_progress') {
     return { ok: false, issues: [{ code: 'SESSION_NOT_IN_PROGRESS', path: 'session.state', message: `This session is ${session.state}; responses can only be recorded while it is in progress.` }] };
   }
@@ -218,6 +268,8 @@ export function getProgress(context: AdministrationContext, session: AssessmentS
  */
 export function completeSession(context: AdministrationContext, session: AssessmentSession): SessionResult {
   assertBelongs(context, session, 'completeSession');
+  const blockedComplete = releaseIssue(context);
+  if (blockedComplete !== undefined) return { ok: false, issues: blockedComplete };
   if (session.state !== 'in_progress') {
     return { ok: false, issues: [{ code: 'SESSION_NOT_IN_PROGRESS', path: 'session.state', message: `This session is ${session.state}; only an in-progress session can be completed.` }] };
   }
@@ -264,6 +316,8 @@ function readReference(root: UnknownRecord, key: string, expected: string, issue
  * any mismatch makes the restore fail.
  */
 export function restoreSession(context: AdministrationContext, input: unknown): SessionRestoreResult {
+  const blockedRestore = releaseIssue(context);
+  if (blockedRestore !== undefined) return { ok: false, issues: blockedRestore };
   const root = copyData(input).value;
   if (!isRecord(root)) {
     return { ok: false, issues: [{ code: 'INVALID_SESSION', path: 'session', message: `A session must be an object (found ${describeType(root)}).` }] };

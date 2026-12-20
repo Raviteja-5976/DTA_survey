@@ -14,7 +14,7 @@ import type { EvidenceProfile } from '../../src/v2/contract/evidenceTypes.ts';
 import type { Question } from '../../src/v2/contract/questionTypes.ts';
 import type { AdministrationContext, AssessmentSession } from '../../src/v2/contract/sessionTypes.ts';
 import { buildEvidenceProfile } from '../../src/v2/evidence/evidenceProfile.ts';
-import { abandonSession, completeSession, loadAdministration, recordResponse, skipQuestion, startSession } from '../../src/v2/session/administration.ts';
+import { abandonSession, completeSession, DEVELOPMENT_RELEASE, loadAdministration, recordResponse, skipQuestion, startSession } from '../../src/v2/session/administration.ts';
 import { answerFor, sampleContext, type Pick } from './fixtures/sampleAdministration.ts';
 
 const OPTIONS = { groups: RELATED_CAREER_GROUPS, pairs: COMPARISON_PAIRS };
@@ -77,7 +77,7 @@ function contextWith(questionIds: string[]): AdministrationContext {
     createSampleQuestionBank()
   );
   if (!form.ok) throw new Error(JSON.stringify(form.issues));
-  const loaded = loadAdministration(createCareerConfig(), createSampleQuestionBank(), form.form);
+  const loaded = loadAdministration(createCareerConfig(), createSampleQuestionBank(), form.form, undefined, DEVELOPMENT_RELEASE); // draft sample content
   if (!loaded.ok) throw new Error(JSON.stringify(loaded.issues));
   return loaded.context;
 }

@@ -40,9 +40,17 @@ export interface AdministrationContext {
   /** The form's questions, resolved from the validated bank, in form order. */
   readonly questions: readonly Question[];
   readonly policy: AdministrationPolicy;
+  /**
+   * "student" unless the caller passed DEVELOPMENT_RELEASE to loadAdministration.
+   * A student context contains only questions that passed the student release gate.
+   */
+  readonly release: AdministrationRelease;
 }
 
-export type AdministrationLoadIssueCode = 'INVALID_CONFIG' | 'INVALID_BANK' | 'INVALID_FORM' | 'INVALID_POLICY';
+/** Release level of an administration context. Development contexts may contain DRAFT questions and are never for real students. */
+export type AdministrationRelease = 'student' | 'development';
+
+export type AdministrationLoadIssueCode = 'INVALID_CONFIG' | 'INVALID_BANK' | 'INVALID_FORM' | 'INVALID_POLICY' | 'RELEASE_BLOCKED';
 
 export interface AdministrationLoadIssue {
   readonly code: AdministrationLoadIssueCode;
@@ -74,7 +82,9 @@ export type SessionIssueCode =
   | 'INVALID_RESPONSE_SET'
   | 'INCOMPLETE_SESSION'
   | 'INVALID_SESSION'
-  | 'SESSION_FORM_MISMATCH';
+  | 'SESSION_FORM_MISMATCH'
+  /** The context is not cleared for student release (see loadAdministration). */
+  | 'RELEASE_BLOCKED';
 
 export interface SessionIssue {
   readonly code: SessionIssueCode;

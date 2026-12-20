@@ -60,6 +60,13 @@ export const REVIEW_DECISIONS = Object.freeze(['approved', 'changes_requested'] 
 export type ReviewDecision = (typeof REVIEW_DECISIONS)[number];
 
 /**
+ * Whether a review leaves revision work outstanding. 'approved' records use
+ * 'none_required' or 'completed'; 'changes_requested' records use 'required'.
+ */
+export const REVISION_STATUSES = Object.freeze(['none_required', 'required', 'completed'] as const);
+export type RevisionStatus = (typeof REVISION_STATUSES)[number];
+
+/**
  * Question types each channel may use. Experience questions are only for the
  * experience channel, and the experience channel only uses experience questions.
  * Each channel's list is frozen as well as the table, because freezing only the
@@ -86,6 +93,30 @@ export interface QuestionReview {
   decision: ReviewDecision;
   /** ISO calendar date, YYYY-MM-DD. */
   date: string;
+  /*
+   * Audit fields (optional, additive). Records without them stay valid for the
+   * bank, but only a record with ALL of them, checked by
+   * src/v2/review/reviewIntegrity.ts, can ever count as expert-review evidence.
+   */
+  /** Unique within the question's review history. */
+  recordId?: string;
+  /** Must equal the enclosing question's ID. */
+  questionId?: string;
+  /** The question version that was reviewed; never above the current version. */
+  questionVersion?: number;
+  /** The reviewer's relevant expertise, in words. */
+  expertise?: string;
+  /** Written reasons for the decision. */
+  rationale?: string;
+  revisionStatus?: RevisionStatus;
+  /** recordId of an earlier record by the same reviewer that this one follows. History is appended, never edited. */
+  supersedes?: string;
+  /**
+   * SHA-256 (64 lowercase hex characters) of the reviewed question's content, from
+   * questionContentHash in src/v2/review/reviewIntegrity.ts. Binds the review to the exact wording
+   * reviewed: an approval stops counting as soon as the content changes, whatever the version number.
+   */
+  contentHash?: string;
 }
 
 /** Metadata used by authoring workflow and, later, adaptive selection. */
@@ -218,6 +249,10 @@ export type QuestionBankValidationCode =
   | 'SCORING_FIELD_NOT_ALLOWED'
   | 'CORRECT_ANSWER_NOT_ALLOWED'
   | 'REVIEWER_IS_AUTHOR'
+  /** Status "reviewed" or "active" without at least one approved review record. */
+  | 'REVIEW_RECORD_REQUIRED'
+  /** A review record contradicts its question or its own history (wrong question, future version, broken supersedes, decision/revision mismatch). */
+  | 'REVIEW_RECORD_INCONSISTENT'
   /** A known schema field used where it does not belong (e.g. "scale" on a single-select). */
   | 'UNEXPECTED_FIELD'
   /** A field that is not part of the question-bank schema at all. */

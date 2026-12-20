@@ -9,7 +9,7 @@ import { EVIDENCE_RULES_VERSION } from '../../src/v2/contract/evidenceTypes.ts';
 import type { Question } from '../../src/v2/contract/questionTypes.ts';
 import type { AdministrationContext, AssessmentSession } from '../../src/v2/contract/sessionTypes.ts';
 import { buildEvidenceProfile, facetDirection, scaleSide, targetDirection } from '../../src/v2/evidence/evidenceProfile.ts';
-import { abandonSession, loadAdministration, recordResponse, skipQuestion, startSession } from '../../src/v2/session/administration.ts';
+import { abandonSession, DEVELOPMENT_RELEASE, loadAdministration, recordResponse, skipQuestion, startSession } from '../../src/v2/session/administration.ts';
 import { answerFor, completedSession, sampleContext, type Pick } from './fixtures/sampleAdministration.ts';
 
 type Mutable = Record<string, any>;
@@ -29,7 +29,7 @@ function contextWith(questionIds: string[]): AdministrationContext {
     createSampleQuestionBank()
   );
   if (!form.ok) throw new Error(JSON.stringify(form.issues));
-  return ok(loadAdministration(createCareerConfig(), createSampleQuestionBank(), form.form)).context;
+  return ok(loadAdministration(createCareerConfig(), createSampleQuestionBank(), form.form, undefined, DEVELOPMENT_RELEASE)).context; // draft sample content
 }
 
 function answered(context: AdministrationContext, picks: Record<string, Pick | 'skip' | Record<string, unknown>>): AssessmentSession {

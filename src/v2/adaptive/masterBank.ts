@@ -28,7 +28,7 @@
  * (current V2 validator), R2.1-complete record, content-reviewed,
  * expert-reviewed, pilot-tested. "Approved" is never inferred.
  */
-import type { ItemModel } from './items.ts';
+import { releaseEvidence, type ItemModel } from './items.ts';
 import { meetsReleaseStatus } from './policy.ts';
 
 export type SlotKind =
@@ -121,8 +121,9 @@ export function analyseMasterBank(model: ItemModel): MasterBankCoverage {
       r21CompleteRecords: 0,
       // Review tiers count only the status recorded in the bank; caller overrides are never counted as reviews.
       contentReviewed: authored.filter((i) => meetsReleaseStatus(i.bankLifecycle, 'content_reviewed')).length,
-      expertReviewed: authored.filter((i) => meetsReleaseStatus(i.bankLifecycle, 'expert_reviewed')).length,
-      pilotTested: authored.filter((i) => meetsReleaseStatus(i.bankLifecycle, 'pilot_analyzed')).length,
+      // Expert and pilot tiers also need verified expert-review evidence (src/v2/review/reviewIntegrity.ts).
+      expertReviewed: authored.filter((i) => meetsReleaseStatus(i.bankLifecycle, 'expert_reviewed') && releaseEvidence(i).admissible).length,
+      pilotTested: authored.filter((i) => meetsReleaseStatus(i.bankLifecycle, 'pilot_analyzed') && releaseEvidence(i).admissible).length,
       unauditedOverrides: model.unauditedPromotions.length,
     }),
     slotted: slotted.size,

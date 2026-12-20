@@ -11,7 +11,7 @@ Every number below comes from a command run in this session. The synthetic resul
 
 | Check | Command | Result |
 |---|---|---|
-| Full test suite | `npm.cmd test` | **1057 passed, 0 failed, 0 skipped** (31 files). Before the terminal-output audit: 1042 in 30 files. Before the final technical sprint: 1030 in 29 files. Before the demonstration-readiness sprint: 1018 in 28 files. Before the release-gate work: 1000 in 27 files. Before the adaptive sprint: 924 in 21 files |
+| Full test suite | `npm.cmd test` | **Current (2026-12-20): 1,253 passed, 0 failed, 0 skipped (40 files)**; see `docs/V2_REMAINING_WORK_COMPLETION_REPORT.md`. At the time of this document: **1057 passed, 0 failed, 0 skipped** (31 files). Before the terminal-output audit: 1042 in 30 files. Before the final technical sprint: 1030 in 29 files. Before the demonstration-readiness sprint: 1018 in 28 files. Before the release-gate work: 1000 in 27 files. Before the adaptive sprint: 924 in 21 files |
 | Typecheck | `node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json` | Exit 0, no errors |
 | Lint | `npm.cmd run lint` (defined as `tsc --noEmit`) | Exit 0; the same check as the typecheck |
 | Build | `npx.cmd vite build --outDir <scratch folder>` | Exit 0 (33 modules). Built into a scratch folder so your existing `dist/` was not overwritten. The vite build bundles the V1 web UI; V2 is terminal code run directly by Node |

@@ -12,6 +12,7 @@ import type { Question } from '../../../src/v2/contract/questionTypes.ts';
 import type { AdministrationContext, AdministrationPolicy, AssessmentSession } from '../../../src/v2/contract/sessionTypes.ts';
 import {
   completeSession,
+  DEVELOPMENT_RELEASE,
   loadAdministration,
   recordResponse,
   skipQuestion,
@@ -24,8 +25,9 @@ export function sampleForm(kind: SampleFormKind = 'short'): AssessmentForm {
   return result.form;
 }
 
+/** A DEVELOPMENT context: the sample bank is all DRAFT, so it cannot load at student release level. */
 export function sampleContext(kind: SampleFormKind = 'short', policy?: AdministrationPolicy): AdministrationContext {
-  const result = loadAdministration(createCareerConfig(), createSampleQuestionBank(), sampleForm(kind), policy);
+  const result = loadAdministration(createCareerConfig(), createSampleQuestionBank(), sampleForm(kind), policy, DEVELOPMENT_RELEASE);
   if (!result.ok) throw new Error(`Sample administration ${kind} is invalid:\n${JSON.stringify(result.issues, null, 2)}`);
   return result.context;
 }

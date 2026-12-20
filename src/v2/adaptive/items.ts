@@ -28,7 +28,77 @@ import { validateV2Config } from '../config/validator.ts';
 import { validateQuestionBank, formatQuestionBankIssues } from '../config/questionBankValidator.ts';
 import type { Question } from '../contract/questionTypes.ts';
 import type { ScoringChannel, V2Config } from '../contract/types.ts';
-import { hashData, LIFECYCLE_ORDER, type LifecycleStatus, type StageId } from './policy.ts';
+import { allowsDraftQuestions, hashData, LIFECYCLE_ORDER, meetsReleaseStatus, type LifecycleStatus, type SelectionPolicy, type StageId } from './policy.ts';
+import type { ExpertReviewEvaluation } from '../review/reviewIntegrity.ts';
+import { bankIdentity, bankStatusLifecycle, expertReviewOf } from '../review/releaseGate.ts';
+
+/*
+ * Provenance seal (release safety). Only items and models created by
+ * buildItemModel are recorded here, together with the expert-review evaluation
+ * of the bank record each item came from. The student release gate admits an
+ * item only when it is in this record, so a hand-built, copied or substituted
+ * item (or model) can never pass as reviewed. WeakMap/WeakSet: nothing leaks.
+ */
+const SEALED_ITEMS = new WeakMap<AdaptiveItem, ExpertReviewEvaluation>();
+const SEALED_MODELS = new WeakSet<ItemModel>();
+
+/** A Map whose contents cannot be changed after construction through its own methods. */
+class ReadonlyLookup<K, V> extends Map<K, V> {
+  constructor(entries: Iterable<readonly [K, V]>) {
+    super();
+    for (const [k, v] of entries) Map.prototype.set.call(this, k, v);
+    Object.freeze(this);
+  }
+  set(): this {
+    throw new TypeError('This item-model lookup is read-only.');
+  }
+  delete(): boolean {
+    throw new TypeError('This item-model lookup is read-only.');
+  }
+  clear(): void {
+    throw new TypeError('This item-model lookup is read-only.');
+  }
+}
+
+export interface ReleaseEvidence {
+  /** Created by buildItemModel (not hand-built, copied or substituted). */
+  readonly sealed: boolean;
+  /** The status in use is the bank's own status (no override). */
+  readonly bankStatus: boolean;
+  /** Expert-review evaluation of the item's bank record; null when not sealed. */
+  readonly expertReview: ExpertReviewEvaluation | null;
+  /** True only when all three hold and the review evidence qualifies. */
+  readonly admissible: boolean;
+  /** Why the item is not admissible (empty when it is). */
+  readonly reasons: readonly string[];
+}
+
+/** Whether an item may be shown under a student release policy, judged from its provenance and review records only. */
+export function releaseEvidence(item: AdaptiveItem): ReleaseEvidence {
+  const review = SEALED_ITEMS.get(item) ?? null;
+  const sealed = review !== null;
+  const bankStatus = item.lifecycleSource === 'bank' && item.lifecycle === item.bankLifecycle;
+  const reasons: string[] = [];
+  if (!sealed) reasons.push('the item was not created by buildItemModel from the question bank');
+  if (!bankStatus) reasons.push('the item status does not come from the question bank');
+  if (review !== null && !review.qualifies) reasons.push(...review.blockers);
+  return Object.freeze({ sealed, bankStatus, expertReview: review, admissible: sealed && bankStatus && review !== null && review.qualifies, reasons: Object.freeze(reasons) });
+}
+
+/**
+ * The release gate for one item under one policy (used by the engine for every
+ * eligibility decision). A development policy that admits drafts needs only the
+ * status; any policy at student level also needs admissible review evidence.
+ */
+export function admissibleUnder(item: AdaptiveItem, policy: Pick<SelectionPolicy, 'minReleaseStatus'>): boolean {
+  if (!meetsReleaseStatus(item.lifecycle, policy.minReleaseStatus)) return false;
+  return allowsDraftQuestions(policy) || releaseEvidence(item).admissible;
+}
+
+/** True when the model object itself was created by buildItemModel. */
+export function isSealedItemModel(model: ItemModel): boolean {
+  return SEALED_MODELS.has(model);
+}
 
 /** Position in the release order; -1 for revision_needed and retired. */
 function rank(status: LifecycleStatus): number {
@@ -126,19 +196,8 @@ export interface ItemModelOptions {
 
 export type ItemModelResult = { readonly ok: true; readonly model: ItemModel } | { readonly ok: false; readonly message: string };
 
-function mapLifecycle(status: string): LifecycleStatus {
-  switch (status) {
-    case 'draft':
-      return 'draft';
-    case 'reviewed':
-    case 'active':
-      return 'content_reviewed';
-    case 'retired':
-      return 'retired';
-    default:
-      return 'draft';
-  }
-}
+/** Bank status → lifecycle level: one shared rule for both administration paths (src/v2/review/releaseGate.ts). */
+const mapLifecycle = bankStatusLifecycle;
 
 /** Builds the adaptive item model from raw configuration and bank data (both validated first). */
 export function buildItemModel(configInput: unknown, bankInput: unknown, options: ItemModelOptions = {}): ItemModelResult {
@@ -150,6 +209,9 @@ export function buildItemModel(configInput: unknown, bankInput: unknown, options
   const bankResult = validateQuestionBank(bankInput, config);
   if (!bankResult.ok) return { ok: false, message: `Invalid question bank:\n${formatQuestionBankIssues(bankResult.issues)}` };
   const bank = bankResult.bank;
+  // Identifies the bank for the released-bank check (RD-15): a caller-supplied bank is sealed, but its
+  // items can only be admissible to students if it is exactly the released bank.
+  const sourceBankHash = bankIdentity(bank);
 
   const channelOf = new Map(config.evidenceTypes.map((e) => [e.id, e.channel] as const));
   const reportOnlyConstructs = new Set(config.evidenceTypes.flatMap((e) => (e.reportedConstructId === undefined ? [] : [e.reportedConstructId])));
@@ -182,7 +244,7 @@ export function buildItemModel(configInput: unknown, bankInput: unknown, options
     if (foundation && targetId !== null) seenTargets.add(targetId);
     const fromBank = q.metadata.enemyGroup;
     const proposed = clusterOf.get(q.id);
-    return Object.freeze({
+    const item: AdaptiveItem = Object.freeze({
       id: q.id,
       version: q.metadata.version,
       kind,
@@ -200,16 +262,20 @@ export function buildItemModel(configInput: unknown, bankInput: unknown, options
       lifecycleSource: options.lifecycleOverrides?.[q.id] !== undefined && options.lifecycleOverrides[q.id] !== mapLifecycle(q.metadata.status) ? 'unaudited-override' : 'bank',
       foundation,
     } satisfies AdaptiveItem);
+    // The registry and the rule are module constants, never options: a caller cannot supply weaker ones.
+    SEALED_ITEMS.set(item, expertReviewOf(q, sourceBankHash));
+    return item;
   });
 
-  const byId = new Map(items.map((i) => [i.id, i] as const));
-  const ratingsByTarget = new Map<string, AdaptiveItem[]>();
+  const byId = new ReadonlyLookup(items.map((i) => [i.id, i] as const));
+  const grouped = new Map<string, AdaptiveItem[]>();
   for (const item of items) {
     if (item.kind !== 'rating' || item.targetId === null) continue;
-    const list = ratingsByTarget.get(item.targetId) ?? [];
+    const list = grouped.get(item.targetId) ?? [];
     list.push(item);
-    ratingsByTarget.set(item.targetId, list);
+    grouped.set(item.targetId, list);
   }
+  const ratingsByTarget = new ReadonlyLookup<string, readonly AdaptiveItem[]>([...grouped].map(([t, list]) => [t, Object.freeze(list)] as const));
   const model: ItemModel = Object.freeze({
     config,
     items: Object.freeze(items),
@@ -224,6 +290,7 @@ export function buildItemModel(configInput: unknown, bankInput: unknown, options
     unauditedPromotions: Object.freeze(items.filter((i) => i.lifecycleSource === 'unaudited-override' && rank(i.lifecycle) > rank(i.bankLifecycle)).map((i) => i.id)),
     bankSchemaVersion: bank.schemaVersion,
   });
+  SEALED_MODELS.add(model);
   return { ok: true, model };
 }
 

@@ -21,7 +21,7 @@ import { createCareerConfig } from '../content/careerConfig.ts';
 import { CAREER_GUIDE, COMPARISON_PAIRS, RELATED_CAREER_GROUPS } from '../content/careerGuide.ts';
 import { createSampleFormRequest, SAMPLE_FORM_KINDS, type SampleFormKind } from '../content/sampleForms.ts';
 import { createSampleQuestionBank } from '../content/sampleQuestionBank.ts';
-import { loadAdministration } from '../session/administration.ts';
+import { DEVELOPMENT_RELEASE, loadAdministration } from '../session/administration.ts';
 import { runTerminalAssessment, type TerminalIO } from './terminalRunner.ts';
 
 export interface CliArguments {
@@ -97,7 +97,8 @@ export async function main(argv: readonly string[]): Promise<number> {
     process.stderr.write(`The sample form is invalid:\n${JSON.stringify(form.issues, null, 2)}\n`);
     return 1;
   }
-  const loaded = loadAdministration(config, bank, form.form, { allowSkip: args.allowSkip });
+  // --dev-demo was required above: this is explicitly a development demonstration of DRAFT questions.
+  const loaded = loadAdministration(config, bank, form.form, { allowSkip: args.allowSkip }, DEVELOPMENT_RELEASE);
   if (!loaded.ok) {
     process.stderr.write(`The sample content could not be loaded:\n${JSON.stringify(loaded.issues, null, 2)}\n`);
     return 1;

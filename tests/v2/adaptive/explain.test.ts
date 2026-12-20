@@ -94,7 +94,10 @@ describe('selection diagnostics come from the real selection loop', () => {
       expect(ex.selections.map((s) => s.itemId)).toEqual(plain.trace.map((t) => t.itemId));
       expect(ex.selections.map((s) => s.priorityClass)).toEqual(plain.trace.map((t) => t.priorityClass));
     }
-  });
+    // 60 full sessions, each replayed twice: ~0.8 s alone and 2.5-3.0 s inside the parallel full suite (measured
+    // 2026-12-20). The 5 s default failed only during machine-wide stalls (TestTimeoutError, with unrelated tests
+    // timing out too). 10 s keeps a margin while still failing a >3x slowdown; see V2_REVIEW_INTEGRITY_HARDENING_SPRINT_2.md.
+  }, 10_000);
 
   it('explainSession also reproduces sessions with exhaustion (fixture banks) and reports the exhaustion code per need', () => {
     const uiAll = [1, 2, 3, 4, 5, 6].map((n) => `int_ui_frontend_${n}`);

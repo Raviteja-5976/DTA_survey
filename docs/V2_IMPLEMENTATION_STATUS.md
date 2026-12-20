@@ -1,5 +1,8 @@
 # DevTrack V2 — Implementation Status
 
+> **Historical record (note added 2026-12-20).** The counts and status here describe the project when this document was written. For the current state, see `docs/V2_REMAINING_WORK_COMPLETION_REPORT.md`: 1,253 tests in 40 files; review-integrity hardening; response-quality check; the bank unchanged at 220 questions and 186 placed. "Complete" in this document means engineering for that session only. It never meant reviewed, piloted or validated.
+
+
 | Field | Value |
 |---|---|
 | Date | 2026-12-19 (previous update 2026-12-18) |

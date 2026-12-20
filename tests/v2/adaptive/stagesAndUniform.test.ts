@@ -113,7 +113,12 @@ describe('uniform answers give an explicit "no clear preference" outcome', () =>
   it('all-high: says the report cannot tell which area is preferred', async () => {
     const { outcome, flat } = await session('all-high');
     expect(outcome.report!.uniformPattern).toBe('high');
-    expect(flat).toContain('the same high rating, so this report cannot tell which of them you prefer most.');
+    // Changed 2026-12-20 (response-quality check): the uniform-high report no longer lists careers as
+    // leading (audit finding M-4), so the sentence now ends by saying no direction is suggested.
+    expect(flat).toContain('the same high rating, so this report cannot tell which of them you prefer most and suggests no direction.');
+    expect(outcome.report!.quality.verdict).toBe('no_clear_preference');
+    expect(flat).toContain('Leading directions: none suggested');
+    expect(flat).not.toContain('These directions are where your current answers point');
   });
 
   it('mixed and all-skip sessions get no uniform outcome; insufficient evidence stays separate from lower interest', async () => {

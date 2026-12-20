@@ -32,6 +32,8 @@ import {
   type TargetStatus,
 } from './scoring.ts';
 
+import { assessResponseQuality, type ResponseQuality } from './responseQuality.ts';
+
 export const ADAPTIVE_REPORT_VERSION = 'v2-adaptive-report-0.1-provisional';
 
 export type Coverage = 'none' | 'single_answer' | 'multiple_answers' | 'unfamiliar' | 'skipped' | 'unavailable';
@@ -48,7 +50,8 @@ export interface TargetResult {
   readonly mixed: boolean;
 }
 
-export type WorkStyleRelation = 'matches' | 'opposite' | 'mixed_or_no_clear_lean' | 'no_evidence';
+/** 'both_sides': the student described both sides of the dimension as like them (a mixed preference, not a contradiction). */
+export type WorkStyleRelation = 'matches' | 'opposite' | 'both_sides' | 'mixed_or_no_clear_lean' | 'no_evidence';
 
 export interface WorkStyleNote {
   readonly facetId: string;
@@ -112,6 +115,11 @@ export interface AdaptiveReport {
    * which status they share. Bands are unchanged; the report explains that no preference was identified.
    */
   readonly uniformPattern: 'low' | 'high' | 'middle' | 'other' | null;
+  /**
+   * Response-quality check (src/v2/adaptive/responseQuality.ts, PROVISIONAL). Decides only whether the
+   * report may present leading directions; it never changes a band.
+   */
+  readonly quality: ResponseQuality;
   readonly exhaustion: readonly ExhaustionEvent[];
   readonly exploreNext: readonly string[];
   readonly trace: readonly TraceEntry[];
@@ -156,7 +164,34 @@ function countText(r: TargetResult): string {
   return parts.join(', ');
 }
 
-function facetLeanText(status: TargetStatus, lowPole: string, highPole: string): string {
+/**
+ * For work-style dimensions with mixed answers: 'both' when statements on BOTH sides were rated as
+ * describing the student (above the middle), 'neither' when statements on both sides were rated below
+ * the middle. Each work-style statement describes one side only, so liking both sides is a mixed
+ * preference, not a contradiction (response-quality rules 0.2). Presentation only.
+ */
+function facetSides(engine: AdaptiveEngine, snapshot: SessionSnapshot): ReadonlyMap<string, 'both' | 'neither'> {
+  const poles = new Map<string, { high: number[]; low: number[]; mid: number }>();
+  for (const r of snapshot.log) {
+    if (r.status !== 'answered' || !('category' in r)) continue;
+    const item = engine.model.byId.get(r.itemId);
+    if (item === undefined || item.kind !== 'rating' || item.channel !== 'facet' || item.targetId === null) continue;
+    const entry = poles.get(item.targetId) ?? { high: [], low: [], mid: (item.labels.length + 1) / 2 };
+    (item.keyedHigh ? entry.high : entry.low).push(r.category);
+    poles.set(item.targetId, entry);
+  }
+  const out = new Map<string, 'both' | 'neither'>();
+  for (const [facetId, { high, low, mid }] of poles) {
+    if (high.length === 0 || low.length === 0) continue;
+    if (high.some((c) => c > mid) && low.some((c) => c > mid)) out.set(facetId, 'both');
+    else if (high.every((c) => c < mid) && low.every((c) => c < mid)) out.set(facetId, 'neither');
+  }
+  return out;
+}
+
+function facetLeanText(status: TargetStatus, lowPole: string, highPole: string, sides?: 'both' | 'neither'): string {
+  if (status === 'mixed' && sides === 'both') return `both "${lowPole}" and "${highPole}" sound like you (a mixed preference, which is common; not a contradiction)`;
+  if (status === 'mixed' && sides === 'neither') return `neither "${lowPole}" nor "${highPole}" clearly sounds like you`;
   switch (status) {
     case 'high':
       return `leans towards "${highPole}"`;
@@ -199,9 +234,10 @@ export function buildAdaptiveReport(engine: AdaptiveEngine, snapshot: SessionSna
 
   const domainResult = (t: string): TargetResult => targetResult(t, domainName.get(t) ?? t, counts(t), DOMAIN_STATUS_TEXT[targetStatus(counts(t))]);
   const constructResult = (t: string): TargetResult => targetResult(t, constructName.get(t) ?? t, counts(t), CONSTRUCT_STATUS_TEXT[targetStatus(counts(t))]);
+  const sides = facetSides(engine, snapshot);
   const facetResult = (t: string): TargetResult => {
     const f = facetDef.get(t);
-    return targetResult(t, f?.name ?? t, counts(t), f === undefined ? DOMAIN_STATUS_TEXT[targetStatus(counts(t))] : facetLeanText(targetStatus(counts(t)), f.lowPole, f.highPole));
+    return targetResult(t, f?.name ?? t, counts(t), f === undefined ? DOMAIN_STATUS_TEXT[targetStatus(counts(t))] : facetLeanText(targetStatus(counts(t)), f.lowPole, f.highPole, sides.get(t)));
   };
 
   const banded = bandCareers(profiles, counts, engine.policy.strongerMinPerCore);
@@ -210,7 +246,7 @@ export function buildAdaptiveReport(engine: AdaptiveEngine, snapshot: SessionSna
     const workStyle = profile.facetTendencies.map((t): WorkStyleNote => {
       const f = facetDef.get(t.facetId);
       const dir = facetDirection(targetStatus(counts(t.facetId)));
-      const relation: WorkStyleRelation = dir === 'none' ? 'no_evidence' : dir === 'unclear' ? 'mixed_or_no_clear_lean' : dir === t.pole ? 'matches' : 'opposite';
+      const relation: WorkStyleRelation = dir === 'none' ? 'no_evidence' : dir === 'unclear' ? (sides.get(t.facetId) === 'both' && targetStatus(counts(t.facetId)) === 'mixed' ? 'both_sides' : 'mixed_or_no_clear_lean') : dir === t.pole ? 'matches' : 'opposite';
       return { facetId: t.facetId, facetName: f?.name ?? t.facetId, careerPole: (t.pole === 'high' ? f?.highPole : f?.lowPole) ?? t.pole, relation };
     });
     const shares = profiles.filter((p) => p.id !== profile.id && p.coreDomains.some((d) => profile.coreDomains.includes(d))).map((p) => p.name).sort();
@@ -242,10 +278,14 @@ export function buildAdaptiveReport(engine: AdaptiveEngine, snapshot: SessionSna
   const all = [...snapshot.counts.values()];
   const learningById = new Map(model.learningItems.map((i) => [i.id, i] as const));
   const experienceById = new Map(model.experienceItems.map((i) => [i.id, i] as const));
+  const quality = assessResponseQuality(engine, snapshot, careers);
+  const opposite = new Set(quality.measures.conflictingTopics);
   const exploreNext = [
     ...domains.filter((d) => d.status === 'unfamiliar').map((d) => `${d.name}: you have not tried this yet, so a short taster could tell you more.`),
     ...domains.filter((d) => d.coverage === 'single_answer' && (d.status === 'low' || d.status === 'middle')).map((d) => `${d.name}: based on one answer - worth a second look if you're curious.`),
-    ...domains.filter((d) => d.status === 'mixed').map((d) => `${d.name}: your answers pointed in different directions.`),
+    ...domains.filter((d) => d.status === 'mixed').map((d) => (opposite.has(d.targetId)
+      ? `${d.name}: your answers pointed in opposite directions, so it is unclear how you feel about this area.`
+      : `${d.name}: you rated some activities here much higher than others (mixed interest); trying one of each kind could show which parts you enjoy.`)),
   ];
   return Object.freeze({
     version: ADAPTIVE_REPORT_VERSION,
@@ -276,6 +316,7 @@ export function buildAdaptiveReport(engine: AdaptiveEngine, snapshot: SessionSna
     })),
     flags: Object.freeze({ lowDifferentiation: lowDifferentiation(model.domainIds, counts), mixedDomains: domains.filter((d) => d.mixed).map((d) => d.name) }),
     uniformPattern: uniformPatternOf(lowDifferentiation(model.domainIds, counts), domains[0]?.status),
+    quality,
     exhaustion: snapshot.events,
     exploreNext: Object.freeze(exploreNext),
     trace: snapshot.trace,
@@ -307,6 +348,7 @@ export const PROVISIONAL_NOTICE =
 const RELATION_TEXT: Readonly<Record<WorkStyleRelation, string>> = Object.freeze({
   matches: 'matches your answers',
   opposite: 'your answers lean the other way',
+  both_sides: 'you described both sides as like you',
   mixed_or_no_clear_lean: 'no clear lean in your answers',
   no_evidence: 'no answers yet',
 });
@@ -467,24 +509,39 @@ export function renderAdaptiveReport(report: AdaptiveReport, options: RenderRepo
     say();
     say(UNIFORM_OUTCOME[report.uniformPattern]);
   }
+  const quality = report.quality;
+  const showLeading = quality.mayShowLeadingDirections;
+  const qualityHeadline = QUALITY_HEADLINE[quality.verdict];
+  if (qualityHeadline !== null && !(quality.verdict === 'no_clear_preference' && report.uniformPattern !== null)) {
+    say();
+    say(qualityHeadline);
+  }
+  if (quality.findings.length > 0 && quality.verdict !== 'adequate') {
+    say('What this is based on (it describes the answers, not you):', '  ');
+    for (const f of quality.findings) say(`- ${f.text}`, '    ', '  ');
+  }
 
   // Results at a glance ---------------------------------------------------------------------------
   const byBand = (band: CareerBand): CareerEntry[] => report.careers.filter((c) => c.band === band);
   const names = (list: readonly CareerEntry[]): string => (list.length === 0 ? 'none' : list.map((c) => c.name).join(', '));
-  const leadingAll = [...byBand('stronger'), ...byBand('promising')];
+  // When the response-quality check withholds leading directions, the stronger/promising groups are
+  // still listed (every career is always shown) but under OTHER CAREER DIRECTIONS, not as a suggestion.
+  const leadingAll = showLeading ? [...byBand('stronger'), ...byBand('promising')] : [];
+  const withheld = showLeading ? [] : [...byBand('stronger'), ...byBand('promising')];
   const leading = leadingAll.filter((c) => !c.fewAnswers);
   const early = leadingAll.filter((c) => c.fewAnswers);
   const weak = report.careers.filter((c) => weakLowerAreas(c).length > 0);
   heading('YOUR RESULTS AT A GLANCE');
   say('Careers are listed alphabetically within each group, not ranked.');
-  say(`Leading directions: ${names(leading)}`, '  ', '  ');
+  say(showLeading ? `Leading directions: ${quality.verdict === 'limited' && leading.length > 0 ? `${names(leading)} (tentative - see the overall summary)` : names(leading)}` : withheld.length === 0 ? 'Leading directions: none' : 'Leading directions: none suggested (see the overall summary for why)', '  ', '  ');
+  if (withheld.length > 0) say(`Not suggested, because the answers cannot support a suggestion (shown for completeness): ${names(withheld)}`, '  ', '  ');
   if (early.length > 0) say(`Early signs, based on a single answer in a core area (not strong evidence): ${names(early)}`, '  ', '  ');
   say(`Alternative directions: ${names(byBand('possible_alternative'))}`, '  ', '  ');
   say(`Worth exploring: ${names(byBand('worth_exploring'))}`, '  ', '  ');
   say(`Less reflected in your current answers: ${names(byBand('less_reflected'))}`, '  ', '  ');
   if (weak.length > 0) say(`(of these, based on only one answer - a weak signal: ${names(weak)})`, '    ', '  ');
   say(`Not enough answers to say (not a negative result): ${names(byBand('insufficient_evidence'))}`, '  ', '  ');
-  for (const group of sharedLeadingGroups(report.careers)) {
+  for (const group of showLeading ? sharedLeadingGroups(report.careers) : []) {
     say(`${group.join(', ')} are in the leading group together because they use the same answers. This version cannot separate them further: the comparison questions designed for this have not been written yet.`);
   }
   say('A "core area" is the interest area a career depends on. Each career below shows its core areas and your answers about them.');
@@ -536,22 +593,23 @@ export function renderAdaptiveReport(report: AdaptiveReport, options: RenderRepo
   const bandTitle = (band: CareerBand): string => {
     const sub = band === 'less_reflected' && report.uniformPattern === 'low'
       ? UNIFORM_LOW_HEADING
-      : band === 'stronger' && report.uniformPattern === 'high'
-        ? UNIFORM_HIGH_HEADING
-        : BAND_HEADINGS[band];
+      : BAND_HEADINGS[band];
     return `${BAND_NAMES[band].toUpperCase()} - ${sub}`;
   };
 
   // Leading directions -------------------------------------------------------------------------------
   heading('YOUR LEADING DIRECTIONS');
-  if (leading.length === 0) say('No direction is leading yet. The groups below show where your answers do and do not point so far.');
+  if (!showLeading) say('No direction is suggested from these answers. The overall summary explains why. Every direction is still listed below.');
+  else if (leading.length === 0) say('No direction is leading yet. The groups below show where your answers do and do not point so far.');
+  else if (quality.verdict === 'limited') say('These directions are where your current answers point, but treat them as tentative for the reasons in the overall summary. Each one shows why it appeared.');
   else say('These directions are where your current answers point. Each one shows why it appeared.');
-  for (const band of ['stronger', 'promising'] as const) group(bandTitle(band), BAND_MEANING[band], SUGGESTION[band], byBand(band).filter((c) => !c.fewAnswers));
+  if (showLeading) for (const band of ['stronger', 'promising'] as const) group(bandTitle(band), BAND_MEANING[band], SUGGESTION[band], byBand(band).filter((c) => !c.fewAnswers));
 
   // Other career groups --------------------------------------------------------------------------------
   heading('OTHER CAREER DIRECTIONS');
   say('All 16 directions are shown somewhere in this report. Work-style and thinking-style lines are notes only; they never change a group.');
   if (early.length > 0) group(EARLY_SIGN_HEADING, EARLY_SIGN_MEANING, SUGGESTION.promising, early);
+  if (withheld.length > 0) group(WITHHELD_HEADING, WITHHELD_MEANING, WITHHELD_NEXT, withheld);
   for (const band of ['possible_alternative', 'worth_exploring', 'less_reflected', 'insufficient_evidence'] as const) {
     group(bandTitle(band), BAND_MEANING[band], band === 'less_reflected' && report.uniformPattern === 'low' ? UNIFORM_LOW_SUGGESTION : SUGGESTION[band], byBand(band));
   }
@@ -559,7 +617,11 @@ export function renderAdaptiveReport(report: AdaptiveReport, options: RenderRepo
   // Evidence coverage ------------------------------------------------------------------------------------
   heading('YOUR ANSWERS BY INTEREST AREA (all 15 areas)');
   say('"Based on one answer" means a single question decided this; treat it as a first impression.');
-  for (const d of report.domains) say(`${d.name}: ${d.statusText} (${countText(d)})${d.coverage === 'single_answer' ? ' - based on one answer' : ''}${d.mixed ? ' - your answers about this area pointed in different directions' : ''}.`, '  ', '  ');
+  const oppositeAreas = new Set(quality.measures.conflictingTopics);
+  const mixedNote = (d: TargetResult): string => (!d.mixed ? '' : oppositeAreas.has(d.targetId)
+    ? ' - your answers about this area pointed in opposite directions'
+    : ' - you rated some activities here much higher than others (mixed interest, not a contradiction)');
+  for (const d of report.domains) say(`${d.name}: ${d.statusText} (${countText(d)})${d.coverage === 'single_answer' ? ' - based on one answer' : ''}${mixedNote(d)}.`, '  ', '  ');
 
   if (report.exploreNext.length > 0) {
     heading('AREAS WORTH EXPLORING NEXT');
@@ -619,12 +681,23 @@ function uniformPatternOf(flag: boolean, status: TargetStatus | undefined): Adap
 
 const UNIFORM_OUTCOME: Readonly<Record<NonNullable<AdaptiveReport['uniformPattern']>, string>> = Object.freeze({
   low: 'OVERALL: NO CLEAR PREFERENCE YET. You gave every one of the 15 interest areas the same lower rating, so no area stands out from the others and this report cannot point you towards particular careers. This does not mean any career is unsuitable for you, and it says nothing about your ability. Interests often become clearer after trying a few small activities.',
-  high: 'OVERALL: NO CLEAR PREFERENCE YET. You gave every one of the 15 interest areas the same high rating, so this report cannot tell which of them you prefer most. Careers appear as leading for that reason, not because any one of them stands out.',
+  high: 'OVERALL: NO CLEAR PREFERENCE YET. You gave every one of the 15 interest areas the same high rating, so this report cannot tell which of them you prefer most and suggests no direction. Every direction is still listed below, but none stands out.',
   middle: 'OVERALL: NO CLEAR PREFERENCE YET. You gave every one of the 15 interest areas the same middle rating, so no area stands out and this report cannot point you towards particular careers.',
   other: 'OVERALL: NO CLEAR PREFERENCE YET. Your answers about all 15 interest areas followed the same pattern, so no area stands out and this report cannot point you towards particular careers.',
 });
+/** Overall-summary headline per response-quality verdict (null: no extra headline). */
+const QUALITY_HEADLINE: Readonly<Record<ResponseQuality['verdict'], string | null>> = Object.freeze({
+  adequate: null,
+  limited: 'HOW FIRM THESE RESULTS ARE: TENTATIVE. Directions are still suggested, but the reasons below make them less certain than usual.',
+  no_clear_preference: 'OVERALL: NO CLEAR PREFERENCE YET. Your answers were the same for almost every question, so this report cannot tell which topics you prefer and suggests no direction.',
+  inconclusive_insufficient: 'OVERALL: NOT ENOUGH ANSWERS TO SUGGEST A DIRECTION. This is not a negative result and says nothing about your ability. You can take the questions again whenever you like.',
+  inconclusive_contradictory: 'OVERALL: THESE ANSWERS CANNOT SUPPORT A SUGGESTION. Many answers about the same topics pointed in opposite directions, so the report suggests no direction. This is not a judgement of you; taking the questions again, slowly, may give a clearer picture.',
+  inconclusive_inconsistent: 'OVERALL: THESE ANSWERS CANNOT SUPPORT A SUGGESTION. Answers about the same topics did not agree with each other more often than unconnected answers would, and some pointed in opposite directions, so the report suggests no direction. This is not a judgement of you; taking the questions again, slowly, may give a clearer picture.',
+});
+const WITHHELD_HEADING = 'NOT SUGGESTED - these groups come from answers that cannot support a suggestion';
+const WITHHELD_MEANING = 'Your answers placed these directions in a higher group, but the overall summary explains why that is not reliable enough to suggest them.';
+const WITHHELD_NEXT = 'If one of these interests you, try its "Try this" activity or take the questions again later.';
 const UNIFORM_LOW_HEADING = 'Lower current interest, the same as every other area - this is not a comparison between careers';
-const UNIFORM_HIGH_HEADING = 'Higher interest, the same as every other area - no single direction stands out';
 const UNIFORM_LOW_SUGGESTION = 'Every area received the same lower rating, so your answers do not point elsewhere either. This is not a judgement of you or of this career; trying a small activity could show what you enjoy.';
 
 /**

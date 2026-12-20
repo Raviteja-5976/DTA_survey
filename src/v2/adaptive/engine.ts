@@ -23,8 +23,8 @@
  * Contrastive scenarios are not implemented (default off, decision #16).
  */
 import type { AdaptiveItem, ItemModel } from './items.ts';
-import { targetChannel } from './items.ts';
-import { allowsDraftQuestions, assertValidPolicy, meetsReleaseStatus, policyHash, tieHash, type SelectionPolicy, type StageId } from './policy.ts';
+import { admissibleUnder, isSealedItemModel, releaseEvidence, targetChannel } from './items.ts';
+import { allowsDraftQuestions, assertValidPolicy, currentPolicyHash, meetsReleaseStatus, policyHash, snapshotPolicy, tieHash, type SelectionPolicy, type StageId } from './policy.ts';
 import {
   adjacencyConflicts,
   adjacencyViolations,
@@ -180,16 +180,40 @@ export const FIXED_ORDER_RULE = 'fixed plan: first eligible item for the target,
 
 /** Builds an engine. Throws when the policy or the career profiles break a structural rule. */
 export function createAdaptiveEngine(model: ItemModel, policy: SelectionPolicy, seed: string): AdaptiveEngine {
-  assertValidPolicy(policy);
-  // Release safety: a status raised by a caller override is not a review. Student release never runs on one.
-  if (!allowsDraftQuestions(policy) && model.unauditedPromotions.length > 0) {
-    throw new RangeError(`Policy "${policy.policyId}" is a student release policy, but ${model.unauditedPromotions.length} question(s) had their review status raised by an unaudited override (for example "${model.unauditedPromotions[0]}"). Only the review status recorded in the question bank counts.`);
-  }
+  // The engine keeps a deeply frozen snapshot, never the caller's (possibly mutable) policy object.
+  const snapshot = snapshotPolicy(policy);
+  assertReleaseIntegrity(model, snapshot);
   const profiles = buildCareerProfiles(model.config);
   const pairs = buildContrastPairs(profiles);
   const issues = validateProfiles(model.config, profiles, pairs);
   if (issues.length > 0) throw new Error(`Career profiles are invalid: ${issues.map((i) => `${i.code} ${i.message}`).join('; ')}`);
-  return Object.freeze({ model, policy, seed, profiles, pairs, policyHash: policyHash(policy) });
+  return Object.freeze({ model, policy: snapshot, seed, profiles, pairs, policyHash: policyHash(snapshot) });
+}
+
+/** A session runs only under the policy the engine's hash names (an engine object rebuilt by hand cannot swap it). */
+function assertPolicyIdentity(engine: AdaptiveEngine): void {
+  if (currentPolicyHash(engine.policy) !== engine.policyHash) {
+    throw new RangeError(`The engine's policy (hash ${currentPolicyHash(engine.policy)}) is not the policy it was created with (hash ${engine.policyHash}). Create a new engine with createAdaptiveEngine instead of changing its policy.`);
+  }
+}
+
+/**
+ * Release safety, checked when an engine is created AND whenever a session runs
+ * (so an engine object rebuilt by hand cannot skip it):
+ * - the policy obeys the structural rules (a student policy ID never admits drafts);
+ * - under a student release policy, a status raised by a caller override is not a review;
+ * - under a student release policy, the model must be the one buildItemModel produced.
+ * Item-level review evidence is checked on every eligibility decision (Run.eligible).
+ */
+function assertReleaseIntegrity(model: ItemModel, policy: SelectionPolicy): void {
+  assertValidPolicy(policy);
+  if (allowsDraftQuestions(policy)) return;
+  if (model.unauditedPromotions.length > 0) {
+    throw new RangeError(`Policy "${policy.policyId}" is a student release policy, but ${model.unauditedPromotions.length} question(s) had their review status raised by an unaudited override (for example "${model.unauditedPromotions[0]}"). Only the review status recorded in the question bank counts.`);
+  }
+  if (!isSealedItemModel(model)) {
+    throw new RangeError(`Policy "${policy.policyId}" is a student release policy, but the item model was not produced by buildItemModel (it was built by hand or copied). Only a model built from the question bank can be used for student release.`);
+  }
 }
 
 function rotate<T>(list: readonly T[], offset: number): T[] {
@@ -263,6 +287,8 @@ class Run {
   lastPickCode: ExhaustionCode | null = null;
 
   constructor(engine: AdaptiveEngine, log: readonly AdaptiveResponse[]) {
+    assertReleaseIntegrity(engine.model, engine.policy);
+    assertPolicyIdentity(engine);
     this.engine = engine;
     this.log = log;
     this.plan = planFoundation(engine);
@@ -289,7 +315,13 @@ class Run {
   }
 
   eligible(item: AdaptiveItem): boolean {
-    return meetsReleaseStatus(item.lifecycle, this.policy.minReleaseStatus);
+    // Student release: the status alone is never enough; the item needs verified expert-review evidence.
+    return admissibleUnder(item, this.policy);
+  }
+
+  ineligibleReason(item: AdaptiveItem): string {
+    if (!meetsReleaseStatus(item.lifecycle, this.policy.minReleaseStatus)) return `review status "${item.lifecycle}" is below the policy minimum "${this.policy.minReleaseStatus}"`;
+    return `no verified expert-review evidence: ${releaseEvidence(item).reasons[0] ?? 'unknown'}`;
   }
 
   bands(): readonly BandedCareer[] {
@@ -557,7 +589,7 @@ class Run {
   candidateReport(targetId: string, stage: StageId, priorityClass: PriorityClass | 'fixed'): CandidateDiagnostic[] {
     const screening = priorityClass === 'fixed' || SCREENING_CLASSES.includes(priorityClass);
     return (this.model.ratingsByTarget.get(targetId) ?? []).map((item): CandidateDiagnostic => {
-      if (!this.eligible(item)) return Object.freeze({ itemId: item.id, status: 'excluded', reason: `review status "${item.lifecycle}" is below the policy minimum "${this.policy.minReleaseStatus}"` });
+      if (!this.eligible(item)) return Object.freeze({ itemId: item.id, status: 'excluded', reason: this.ineligibleReason(item) });
       if (this.presented.includes(item.id)) return Object.freeze({ itemId: item.id, status: 'excluded', reason: 'already asked in this session' });
       if (!item.stages.includes(stage)) return Object.freeze({ itemId: item.id, status: 'excluded', reason: `not eligible in stage ${stage}` });
       if (this.usedGroups.has(item.similarityGroup)) {

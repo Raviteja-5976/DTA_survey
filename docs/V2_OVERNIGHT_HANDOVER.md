@@ -1,5 +1,8 @@
 # DevTrack V2 — Overnight Handover
 
+> **Historical record (note added 2026-12-20).** The counts and status here describe the project when this document was written. For the current state, see `docs/V2_REMAINING_WORK_COMPLETION_REPORT.md`: 1,253 tests in 40 files; review-integrity hardening; response-quality check; the bank unchanged at 220 questions and 186 placed. "Complete" in this document means engineering for that session only. It never meant reviewed, piloted or validated.
+
+
 Status: **COMPLETE for this session** (final career intelligence engine mission, 2026-12-19). The previous session's handover (2026-12-18) is kept at the end as history, with its text unchanged.
 
 **Verdict: Engineering requirements complete; ready for manual testing.**
