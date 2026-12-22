@@ -105,7 +105,7 @@ describe('uniform answers give an explicit "no clear preference" outcome', () =>
     expect(flat).not.toContain('Your current answers point elsewhere.');
     // Stated once for the whole group (it was repeated under each of the 16 careers), directly under its heading.
     expect(flat.split('your answers do not point elsewhere either').length - 1).toBe(1);
-    expect(flat).toMatch(/LESS REFLECTED IN YOUR CURRENT ANSWERS - Lower current interest, the same as every other area - this is not a comparison between careers What this group means: [^]*?Next step: Every area received the same lower rating, so your answers do not point elsewhere either\./);
+    expect(flat).toMatch(/LESS REFLECTED IN YOUR CURRENT ANSWERS - Lower current interest, the same as every other area - this is not a comparison between careers What this group means: [\s\S]*?Next step: Every area received the same lower rating, so your answers do not point elsewhere either\./);
     const group = flat.slice(flat.indexOf('LESS REFLECTED IN YOUR CURRENT ANSWERS - Lower'));
     for (const c of outcome.report!.careers) expect(group, c.name).toContain(`${c.name} What this work involves:`);
   });

@@ -23,14 +23,9 @@
     "moduleDetection": "force",
     "allowJs": true,
     "jsx": "react-jsx",
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
-    },
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "tests", "vite.config.ts"],
+  "include": ["src", "tests", "scripts", "demo-interactive.ts", "demo-run.ts", "vite.config.ts"],
   "exclude": ["dist", "node_modules"]
 }

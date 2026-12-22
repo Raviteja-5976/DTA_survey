@@ -12,7 +12,7 @@
  * labelled experimental. This contract is therefore a separate, opt-in mode:
  * the approved descriptive report (Task 8) does not depend on it.
  *
- * Rules (see docs/V2_SCORING_AND_CAREER_CALCULATIONS.md):
+ * Rules (see docs/v2/V2_SCORING_AND_CAREER_CALCULATIONS.md):
  * - only rating answers on the domain, construct and facet channels are used
  *   (U-07); learning willingness and experience are never read;
  * - skipped and unanswered statements are left out, never counted as zero;

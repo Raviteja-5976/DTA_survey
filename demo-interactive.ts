@@ -47,7 +47,8 @@ async function main() {
         console.log("Invalid choice. Enter 1, 2, 3, or 4.");
       }
 
-      const selectedOptionId = bankQuestion.options[choice - 1].id;
+      const selectedOptionId = (["A", "B", "C", "D"] as const)[choice - 1];
+      if (!selectedOptionId) throw new Error(`Invalid choice: ${choice}`);
 
       const result = await engine.submitAnswer({
         sessionId,

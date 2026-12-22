@@ -16,7 +16,7 @@ import {
 } from '../contract/questionTypes.ts';
 import type { ScoringChannel, V2Config } from '../contract/types.ts';
 import { assertValidV2Config } from './validator.ts';
-import { rationaleProblem } from '../review/reviewIntegrity.ts';
+import { rationaleProblem } from './rationale.ts';
 import {
   IssueCollector,
   copyData,
@@ -182,7 +182,6 @@ function buildContext(config: V2Config): BankContext {
   const constructs = configEntries(root, 'constructs');
   const facets = configEntries(root, 'facets');
   const evidenceTypes = configEntries(root, 'evidenceTypes');
-  const constructIds = new Set(constructs.map((c) => c.id as string));
 
   const targetKinds = new Map<string, TargetKind>();
   for (const d of domains) targetKinds.set(d.id as string, 'domain');

@@ -2,18 +2,16 @@ import type {
   AssessmentForm,
   AssessmentFormCoverageRequest,
   AssessmentFormIssue,
-  AssessmentFormIssueCode,
   AssessmentFormRequest,
   AssessmentFormRequestIssue,
   AssessmentFormRequestIssueCode,
   AssessmentFormRequestValidationResult,
   AssessmentFormResult,
   AssessmentFormVerificationIssue,
-  AssessmentFormVerificationIssueCode,
   AssessmentFormVerificationResult,
   V2CompatibilityReference,
 } from '../contract/formTypes.ts';
-import type { Question, QuestionBank } from '../contract/questionTypes.ts';
+import type { Question } from '../contract/questionTypes.ts';
 import type { V2Config } from '../contract/types.ts';
 import { assertValidV2Config } from './validator.ts';
 import { validateQuestionBank } from './questionBankValidator.ts';
@@ -61,13 +59,6 @@ function describeValue(value: unknown): string {
   if (typeof value === 'string') return JSON.stringify(value);
   if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return String(value);
   return `[${describeType(value)}]`;
-}
-
-function formatIssueList(
-  prefix: string,
-  issues: readonly { code: string; path: string; message: string }[]
-): string {
-  return issues.map((issue) => `[${issue.code}] ${issue.path}: ${issue.message}`).join('\n');
 }
 
 function frozenCopy<T>(value: T): T {
@@ -310,23 +301,9 @@ export function validateAssessmentFormRequest(input: unknown): AssessmentFormReq
   return { ok: true, request: result };
 }
 
-function bankIssues(
-  issues: readonly { code: string; path: string; message: string }[],
-  push: (issue: AssessmentFormIssue) => void
-): void {
-  for (const issue of issues) {
-    push({
-      code: 'BANK_VALIDATION_FAILED',
-      path: `bank.${issue.path}`,
-      message: `[${issue.code}] ${issue.path}: ${issue.message}`,
-    });
-  }
-}
-
 function mapCoverage(
   coverage: AssessmentFormCoverageRequest | undefined,
   config: V2Config,
-  bank: QuestionBank,
   push: (issue: AssessmentFormIssue) => void,
   formQuestions: readonly Question[]
 ): void {
@@ -460,7 +437,6 @@ export function createAssessmentForm(
   mapCoverage(
     requestResult.request.coverage,
     trustedConfig,
-    validatedBank,
     (issue) => resultIssues.push(issue),
     formQuestions
   );
@@ -696,7 +672,7 @@ export function verifyAssessmentForm(
   let questionRefs:
     | readonly { questionId: string; questionVersion: number }[]
     | undefined;
-  let verificationCoverage = readVerificationCoverage(root, issues);
+  const verificationCoverage = readVerificationCoverage(root, issues);
   const formQuestions: Question[] = [];
   if (!hasOwn(root, 'questions') || !Array.isArray(root.questions)) {
     issues.push({ code: 'INVALID_TYPE', path: 'form.questions', message: 'Questions must be an array.' });

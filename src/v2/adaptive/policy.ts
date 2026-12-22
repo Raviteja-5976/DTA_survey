@@ -3,7 +3,7 @@
  *
  * Every value here is a named setting recorded in the policy hash, so a
  * session can be replayed exactly. Nothing in this file is owner-approved:
- * see docs/V2_R2.1_DECISION_FREEZE_SPEC.md §2 and docs/V2_WORKING_MODEL.md.
+ * see docs/v2/V2_R2.1_DECISION_FREEZE_SPEC.md §2 and docs/v2/V2_WORKING_MODEL.md.
  *
  * - Stage sizes default to Configuration A (10 × 5): CL-39 says A remains the
  *   requirement until the owner approves B (decision #1). B is available as
@@ -16,25 +16,11 @@
  *   'dev-draft' policy (a proposal in the freeze spec, not in R2.1).
  */
 
+import { LIFECYCLE_ORDER, meetsReleaseStatus, STUDENT_MIN_RELEASE_STATUS, type LifecycleStatus, type ReleaseStatus } from '../contract/releaseStatus.ts';
+
+export { LIFECYCLE_ORDER, meetsReleaseStatus, STUDENT_MIN_RELEASE_STATUS, type LifecycleStatus, type ReleaseStatus } from '../contract/releaseStatus.ts';
+
 export type StageId = 1 | 2 | 3 | 4 | 5;
-
-export const LIFECYCLE_ORDER = Object.freeze([
-  'draft',
-  'content_reviewed',
-  'expert_reviewed',
-  'cognitively_tested',
-  'pilot_ready',
-  'pilot_analyzed',
-  'operational',
-] as const);
-export type ReleaseStatus = (typeof LIFECYCLE_ORDER)[number];
-export type LifecycleStatus = ReleaseStatus | 'revision_needed' | 'retired';
-
-/** True when `status` is at or beyond `minimum` in the C11 order (revision_needed / retired never are). */
-export function meetsReleaseStatus(status: LifecycleStatus, minimum: ReleaseStatus): boolean {
-  const at = (LIFECYCLE_ORDER as readonly string[]).indexOf(status);
-  return at >= 0 && at >= LIFECYCLE_ORDER.indexOf(minimum);
-}
 
 export type StageConfigName = 'A' | 'B';
 
@@ -73,9 +59,6 @@ export const STUDENT_POLICY_ID = 'student-r21';
 /** Development-only policy ID. Every policy that admits questions below expert_reviewed must use the "dev-" prefix. */
 export const DEV_POLICY_ID = 'dev-draft';
 export const DEV_POLICY_PREFIX = 'dev-';
-/** The release status the student policy requires (D0; decision #14). Changing it needs owner approval. */
-export const STUDENT_MIN_RELEASE_STATUS: ReleaseStatus = 'expert_reviewed';
-
 /** True when the policy admits any question that has not reached expert review. Decided by the gate itself, never by the policy name. */
 export function allowsDraftQuestions(policy: Pick<SelectionPolicy, 'minReleaseStatus'>): boolean {
   return !meetsReleaseStatus(policy.minReleaseStatus, STUDENT_MIN_RELEASE_STATUS);

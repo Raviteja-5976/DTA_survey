@@ -15,7 +15,6 @@ import {
   WeightedCareerScorer,
   type AssessmentSession,
   type CareerCompatibilityResult,
-  type CareerFamilyId,
   type CareerWeightsConfig,
   type DimensionId,
   type DimensionObservationStatus,

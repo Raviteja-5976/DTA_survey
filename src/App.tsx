@@ -124,12 +124,6 @@ function ResultDashboard({
   const questionById = new Map(
     config.questions.questions.map((question) => [question.id, question])
   );
-  const optionLabel = (questionId: string, optionId: string): string => {
-    const option = questionById
-      .get(questionId)
-      ?.options.find((candidate) => candidate.id === optionId);
-    return option?.label ?? 'Option label unavailable';
-  };
   const weightedProfiles = new Map(
     config.careerWeights.profiles.map((profile) => [profile.careerId, profile])
   );
@@ -154,7 +148,7 @@ function ResultDashboard({
             A transparent view of your answers and the engine’s exploratory career matches.
           </p>
         </div>
-        <button className="button button-secondary" onClick={onRestart}>
+        <button type="button" className="button button-secondary" onClick={onRestart}>
           Start a new assessment
         </button>
       </section>
@@ -1116,6 +1110,7 @@ export default function App() {
                 every match.
               </p>
               <button
+                type="button"
                 className="button button-primary"
                 onClick={() => void startAssessment()}
                 disabled={busy}
@@ -1193,6 +1188,7 @@ export default function App() {
             <div className="question-footer">
               <span>Your response helps us understand your preferences, not your technical skill.</span>
               <button
+                type="button"
                 className="button button-primary"
                 onClick={() => void submitAnswer()}
                 disabled={!selectedOption || busy}
@@ -1221,6 +1217,7 @@ export default function App() {
               breakdown.
             </p>
             <button
+              type="button"
               className="button button-primary"
               onClick={() => void retryReportGeneration()}
               disabled={busy}

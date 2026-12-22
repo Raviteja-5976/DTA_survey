@@ -27,7 +27,6 @@ import { questionMix, renderAdaptiveReport, sharedLeadingGroups, targetNames } f
 import { DEFAULT_REPORT_WIDTH, wrapText } from '../reporting/renderText.ts';
 import {
   answeredCount,
-  careerBand,
   EMPTY_COUNTS,
   responseClass,
   sensitivity,
@@ -476,11 +475,6 @@ const EXHAUSTION_TEXT: Readonly<Record<string, string>> = Object.freeze({
 function needSummary(c: ClassDiagnostic): string {
   if (c.needs.length === 0) return 'no needs';
   return c.needs.map((n) => `${n.targetId}${n.pairId !== undefined ? `/${n.pairId}` : ''} r${n.rank} ${n.outcome.replace(/_/g, ' ')}${n.detail !== undefined ? ` (${n.detail})` : ''}`).join('; ');
-}
-
-function listOf(report: AdaptiveReport, keep: (c: AdaptiveReport['careers'][number]) => boolean): string {
-  const list = report.careers.filter(keep).map((c) => c.name);
-  return list.length === 0 ? 'none' : list.join(', ');
 }
 
 export const LIMITATIONS: readonly string[] = Object.freeze([

@@ -4,39 +4,48 @@
   "version": "0.1.0",
   "description": "DevTrack Academy Career Intelligence Engine — deterministic, explainable backend assessment engine.",
   "type": "module",
+  "packageManager": "npm@11.16.0",
+  "engines": {
+    "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+  },
   "scripts": {
     "assess:terminal": "tsx scripts/explain-assessment.ts",
+    "v2:assess": "node src/v2/cli/adaptive.ts",
+    "v2:demo": "node src/v2/cli/demoSession.ts",
+    "v2:form": "node src/v2/cli/main.ts",
+    "v2:explain": "node src/v2/cli/explainScenarios.ts",
+    "v2:simulate": "node src/v2/cli/simulate.ts",
+    "v2:compare": "node src/v2/cli/designComparison.ts",
+    "v2:coverage": "node src/v2/cli/coverage.ts",
+    "v2:master-bank": "node src/v2/cli/masterBank.ts",
+    "v2:quality-audit": "node src/v2/cli/questionQualityAudit.ts",
+    "v2:review-sheets": "node src/v2/cli/reviewSheets.ts",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "lint": "biome lint --error-on-warnings",
+    "lint:fix": "biome lint --write",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-react": "^6.1.1",
-    "dotenv": "^17.2.3",
-    "express": "^4.21.2",
-    "lucide-react": "^0.546.0",
-    "motion": "^12.23.24",
     "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "vite": "^8.3.0"
+    "react-dom": "^19.0.1"
   },
   "devDependencies": {
-    "@types/express": "^4.17.21",
+    "@biomejs/biome": "2.6.11",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
-    "esbuild": "0.28.2",
+    "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }

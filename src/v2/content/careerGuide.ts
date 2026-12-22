@@ -1,7 +1,7 @@
 /**
  * DevTrack V2 — PROVISIONAL beginner-facing career guide content.
  *
- * Definitions come from docs/V2_ASSESSMENT_BLUEPRINT.md §2; related groups
+ * Definitions come from docs/v2/V2_ASSESSMENT_BLUEPRINT.md §2; related groups
  * from §6.1; comparison pairs from §6. All are design hypotheses awaiting
  * practitioner review (U-02) and pilot separability evidence (V-08). Nothing
  * here is a weight, a threshold or a ranking.

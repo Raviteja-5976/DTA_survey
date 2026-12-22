@@ -1,6 +1,6 @@
 /**
  * DevTrack V2 — EXPERIMENTAL transparent calculations (see
- * contract/calculationTypes.ts and docs/V2_SCORING_AND_CAREER_CALCULATIONS.md).
+ * contract/calculationTypes.ts and docs/v2/V2_SCORING_AND_CAREER_CALCULATIONS.md).
  *
  * Reads only the evidence profile's career-fit ratings (U-07) and the
  * configured career mappings. Never reads learning willingness, experience or

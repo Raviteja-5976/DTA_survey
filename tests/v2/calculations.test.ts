@@ -1,7 +1,7 @@
 /**
  * Experimental transparent calculations (src/v2/calculation/careerCalculations.ts).
  * Every expected value below is worked out by hand from the documented rules
- * (docs/V2_SCORING_AND_CAREER_CALCULATIONS.md), not copied from the output.
+ * (docs/v2/V2_SCORING_AND_CAREER_CALCULATIONS.md), not copied from the output.
  */
 import { describe, expect, it } from 'vitest';
 import { calculateCareerResults, compareExact, formatIndex, orientedValue, CALCULATION_METHOD } from '../../src/v2/calculation/careerCalculations.ts';

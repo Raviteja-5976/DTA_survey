@@ -134,11 +134,11 @@ export function renderQuestionSheet(inp: SheetInputs, format: 'markdown' | 'csv'
   for (const r of rows) counts[r.priority] = (counts[r.priority] ?? 0) + 1;
   L.push('# DevTrack V2: expert question review sheet');
   L.push('');
-  L.push('**For:** independent content, language and fairness reviewers (see `docs/V2_EXPERT_REVIEW_GUIDE.md` first)');
+  L.push('**For:** independent content, language and fairness reviewers (see `docs/v2/V2_EXPERT_REVIEW_GUIDE.md` first)');
   L.push('**Generated from the repository** by `node src/v2/cli/reviewSheets.ts questions` (`--csv` gives a spreadsheet version with the same rows).');
   L.push(`**Questions on this sheet:** ${rows.length} (every authored V2 question; all are DRAFT, none reviewed).`);
   L.push('');
-  L.push('> The "Developer audit" column comes from a development-team read (`docs/V2_QUESTION_BANK_QUALITY_AUDIT.md`). It is **not** an expert conclusion. It only sets the order of review. Please judge every question yourself, including P5 questions. All decision columns are deliberately empty.');
+  L.push('> The "Developer audit" column comes from a development-team read (`docs/v2/V2_QUESTION_BANK_QUALITY_AUDIT.md`). It is **not** an expert conclusion. It only sets the order of review. Please judge every question yourself, including P5 questions. All decision columns are deliberately empty.');
   L.push('');
   L.push('## Reviewer record (fill in once per sheet)');
   L.push('');
@@ -193,7 +193,7 @@ export function renderQuestionSheet(inp: SheetInputs, format: 'markdown' | 'csv'
   L.push('');
   L.push('## Disagreements');
   L.push('');
-  L.push('Record any question where you disagree with another reviewer or with the developer audit in the disagreement log (`docs/V2_EXPERT_REVIEW_WORKFLOW.md` §5). Do not resolve disagreements by editing this sheet.');
+  L.push('Record any question where you disagree with another reviewer or with the developer audit in the disagreement log (`docs/v2/V2_EXPERT_REVIEW_WORKFLOW.md` §5). Do not resolve disagreements by editing this sheet.');
   return `${L.join('\n')}\n`;
 }
 

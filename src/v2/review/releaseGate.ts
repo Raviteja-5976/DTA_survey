@@ -19,7 +19,7 @@
  * checked against today's date, so a future-dated approval never counts.
  */
 import type { Question } from '../contract/questionTypes.ts';
-import { meetsReleaseStatus, STUDENT_MIN_RELEASE_STATUS, type LifecycleStatus } from '../adaptive/policy.ts';
+import { meetsReleaseStatus, STUDENT_MIN_RELEASE_STATUS, type LifecycleStatus } from '../contract/releaseStatus.ts';
 import { evaluateExpertReview, questionBankHash, type ExpertReviewEvaluation } from './reviewIntegrity.ts';
 import { APPROVED_EXPERT_REVIEW_RULE, EXPERT_REVIEW_BANK_STATUS, REGISTRY_AUTHORISERS, RELEASED_BANK_HASH } from './releaseDecisions.ts';
 import { REVIEWER_REGISTRY } from './reviewerRegistry.ts';

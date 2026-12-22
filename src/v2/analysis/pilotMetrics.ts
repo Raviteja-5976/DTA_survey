@@ -1,12 +1,12 @@
 /**
- * DevTrack V2 — descriptive pilot metrics (infrastructure for docs/V2_VALIDATION_METRICS.md).
+ * DevTrack V2 — descriptive pilot metrics (infrastructure for docs/v2/V2_VALIDATION_METRICS.md).
  *
  * Computes DESCRIPTIVE statistics from adaptive session records (sessionRecord in engine.ts), which
  * contain no personal data: seed, policy and bank hashes, the response log and the trace.
  *
  * What this module never does:
  * - It never produces reliability, validity, fairness or accuracy figures. Those need a research
- *   design, real data and a measurement specialist (docs/V2_PSYCHOMETRIC_VALIDATION_PLAN.md).
+ *   design, real data and a measurement specialist (docs/v2/V2_PSYCHOMETRIC_VALIDATION_PLAN.md).
  * - It never reads or stores student identity. Group comparisons (fairness review) need a separately
  *   approved, consented data source; this module has no field for it.
  * - It contains no data. Tests use synthetic sessions only, labelled as such.

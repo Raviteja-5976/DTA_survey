@@ -2,7 +2,6 @@
  * Task 5B — fixed-form administration and session workflow.
  */
 import { describe, expect, it } from 'vitest';
-import { createAssessmentForm } from '../../src/v2/config/formValidator.ts';
 import { createCareerConfig } from '../../src/v2/content/careerConfig.ts';
 import { createSampleQuestionBank } from '../../src/v2/content/sampleQuestionBank.ts';
 import type { MultiSelectQuestion, Question } from '../../src/v2/contract/questionTypes.ts';

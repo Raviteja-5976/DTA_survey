@@ -5,8 +5,6 @@ import {
   verifyAssessmentForm,
 } from '../../src/v2/config/formValidator.ts';
 import { assertValidV2Config } from '../../src/v2/config/validator.ts';
-import { validateQuestionBank } from '../../src/v2/config/questionBankValidator.ts';
-import type { AssessmentForm } from '../../src/v2/contract/formTypes.ts';
 import { createSyntheticConfig } from './fixtures/syntheticConfig.ts';
 import { createSyntheticQuestionBank, Q } from './fixtures/syntheticQuestionBank.ts';
 
@@ -14,12 +12,6 @@ type Mutable = Record<string, any>;
 
 function validConfig() {
   return assertValidV2Config(createSyntheticConfig());
-}
-
-function validBank() {
-  const result = validateQuestionBank(createSyntheticQuestionBank(), validConfig());
-  if (!result.ok) throw new Error('Synthetic question bank is invalid.');
-  return result.bank;
 }
 
 function validRequest(changes: Mutable = {}) {

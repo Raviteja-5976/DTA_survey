@@ -7,7 +7,7 @@
  * wording or the bank files:
  *
  * - similarity group: the proposed clusters from
- *   docs/V2_QUESTION_BANK_RECONCILIATION.md §3.5 (assignedBy "audit-proposal",
+ *   docs/v2/V2_QUESTION_BANK_RECONCILIATION.md §3.5 (assignedBy "audit-proposal",
  *   not reviewer-confirmed); every other item is its own group. A bank item's
  *   own `enemyGroup` wins when present.
  * - lifecycle: mapped from metadata.status (draft → draft, reviewed →

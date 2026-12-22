@@ -182,7 +182,7 @@ describe('response quality: complete terminal student-session path', () => {
 });
 
 // ---------------------------------------------------------------------------------------------------
-// Assessment-quality correction sprint (2026-12-20): docs/V2_FINAL_INDEPENDENT_VERIFICATION.md F-1..F-5.
+// Assessment-quality correction sprint (2026-12-20): docs/archive/V2_FINAL_INDEPENDENT_VERIFICATION.md F-1..F-5.
 // ---------------------------------------------------------------------------------------------------
 
 const experience = (item: AdaptiveItem) => ({ itemId: item.id, status: 'answered' as const, optionId: item.optionIds[0]! });
@@ -341,7 +341,7 @@ describe('contradiction explanations use the scale the student saw (F-4)', () =>
 });
 
 describe('random-looking evidence does not become a named recommendation (F-1)', () => {
-  // The exact scenarios of docs/V2_FINAL_INDEPENDENT_VERIFICATION.md F-1: engine seed "verify",
+  // The exact scenarios of docs/archive/V2_FINAL_INDEPENDENT_VERIFICATION.md F-1: engine seed "verify",
   // profile "r", respondents randomRespondent(`v${i}`) for i < 200, configurations A and B.
   // Synthetic only: this shows what the rules do, not how often real students would be affected.
   const scenarios = (cfg: typeof CONFIG_A) => {

@@ -11,7 +11,7 @@
  *      role used, and the history reads as an append-only log.
  *   2. The records satisfy an APPROVED sufficiency rule (which roles, how many
  *      distinct approvers). No rule has been approved — owner decision #14 /
- *      RD-6, and the agreement rule in docs/V2_EXPERT_REVIEW_WORKFLOW.md — so
+ *      RD-6, and the agreement rule in docs/v2/V2_EXPERT_REVIEW_WORKFLOW.md — so
  *      APPROVED_EXPERT_REVIEW_RULE is null and NOTHING qualifies today.
  *
  * Hardening (2026-12-20, before any real review): approvals are bound to the
@@ -28,11 +28,14 @@
  * self-authored, unregistered, stale and silently overwritten records. They
  * cannot prove that a well-formed record describes a review that really took
  * place; that rests on who may change the bank and the registry (human
- * governance). See docs/V2_REVIEW_INTEGRITY.md.
+ * governance). See docs/v2/V2_REVIEW_INTEGRITY.md.
  */
 import { createHash } from 'node:crypto';
 import { REVIEW_ROLES, type Question, type QuestionReview, type ReviewRole } from '../contract/questionTypes.ts';
+import { rationaleProblem } from '../config/rationale.ts';
 import { isValidCalendarDate } from '../config/validationPrimitives.ts';
+
+export { MIN_RATIONALE_CHARS, MIN_RATIONALE_WORDS, rationaleProblem } from '../config/rationale.ts';
 
 export interface ReviewerRegistryEntry {
   readonly reviewerId: string;
@@ -105,26 +108,7 @@ export function normalisedId(id: string): string {
  */
 export { APPROVED_EXPERT_REVIEW_RULE } from './releaseDecisions.ts';
 
-/** [PROPOSED] Minimum rationale length in characters (after trimming). */
-export const MIN_RATIONALE_CHARS = 40;
-/** [PROPOSED] Minimum distinct words in a rationale. */
-export const MIN_RATIONALE_WORDS = 6;
-
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
-const PLACEHOLDER_TEXT = /\b(lorem ipsum|todo|tbd|tbc|placeholder|fill in|xxx+|to be (written|added|completed))\b/i;
-
-/** Why a rationale cannot serve as written reasons, or undefined when it can. */
-export function rationaleProblem(text: unknown): string | undefined {
-  if (typeof text !== 'string') return 'the rationale is missing';
-  const trimmed = text.trim();
-  if (trimmed === '') return 'the rationale is empty';
-  if (PLACEHOLDER_TEXT.test(trimmed)) return 'the rationale contains placeholder text';
-  if (trimmed.length < MIN_RATIONALE_CHARS) return `the rationale is shorter than ${MIN_RATIONALE_CHARS} characters`;
-  const words = new Set(trimmed.toLowerCase().split(/[^\p{L}\p{N}']+/u).filter((w) => w.length > 0));
-  if (words.size < MIN_RATIONALE_WORDS) return `the rationale has fewer than ${MIN_RATIONALE_WORDS} different words`;
-  return undefined;
-}
-
 const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 /**

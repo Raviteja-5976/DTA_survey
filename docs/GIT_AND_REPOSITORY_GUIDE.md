@@ -66,12 +66,12 @@ Only untrack a file after confirming it contains generated or secret data. Do no
 ```powershell
 git clone <approved-repository-url>
 cd <repository-directory>
-npm.cmd install
-npm.cmd run lint
+npm.cmd ci
+npm.cmd run check
 npm.cmd test
 ```
 
-Use `npm.cmd install` or `npm.cmd ci` after a lockfile is present. `npm.cmd ci` is appropriate for a clean reproducible install, but it was not needed for this audit.
+Use `npm.cmd ci` for a clean, reproducible install. Use `npm.cmd install <package>` only to change a dependency.
 
 ## 6. Local run
 
@@ -88,7 +88,7 @@ A manual local browser workflow check is recorded in the verification reports. A
 
 Before preparing a deployment copy:
 
-1. Run lint and tests.
+1. Run `npm.cmd run check`.
 2. Run the terminal assessment.
 3. Run the build separately.
 4. Confirm no `.env` or credential file is tracked.

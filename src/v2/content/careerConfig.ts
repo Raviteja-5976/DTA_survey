@@ -2,7 +2,7 @@
  * DevTrack V2 — PROVISIONAL career configuration.
  *
  * A direct transcription of the candidate mapping in
- * docs/V2_ASSESSMENT_BLUEPRINT.md §5.3 (domains §5.1, constructs §3, career
+ * docs/v2/V2_ASSESSMENT_BLUEPRINT.md §5.3 (domains §5.1, constructs §3, career
  * definitions §2). Every tier and facet target is a DESIGN HYPOTHESIS with no
  * research support (blueprint §5; decision DR-07 "Unresolved"). It must be
  * reviewed by named experts (U-01) before results are shown to students as

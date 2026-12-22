@@ -13,7 +13,7 @@ import type { QuestionStatus } from '../contract/questionTypes.ts';
 import type { ExpertReviewRule } from './reviewIntegrity.ts';
 
 /**
- * Decision #14 / RD-6 and the agreement rule in docs/V2_EXPERT_REVIEW_WORKFLOW.md:
+ * Decision #14 / RD-6 and the agreement rule in docs/v2/V2_EXPERT_REVIEW_WORKFLOW.md:
  * which roles must approve, and how many distinct approvers are needed.
  */
 export const APPROVED_EXPERT_REVIEW_RULE: ExpertReviewRule | null = null;

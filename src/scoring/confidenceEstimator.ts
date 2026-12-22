@@ -1,14 +1,14 @@
-import {
-  type CareerCompatibilityResult,
-  type CareerConfidenceEstimate,
-  type CareerFamilyId,
-  type CareerWeightProfile,
-  type ConfidenceLevel,
-  type ConsistencyStatus,
-  type DimensionId,
-  type EvidenceCategoryId,
-  type EvidenceSufficiencyLabel,
-  type SubmittedAnswer,
+import type {
+  CareerCompatibilityResult,
+  CareerConfidenceEstimate,
+  CareerFamilyId,
+  CareerWeightProfile,
+  ConfidenceLevel,
+  ConsistencyStatus,
+  DimensionId,
+  EvidenceCategoryId,
+  EvidenceSufficiencyLabel,
+  SubmittedAnswer,
 } from '../types/contract.ts';
 import type { AnswerScoringOutput } from './answerScorer.ts';
 

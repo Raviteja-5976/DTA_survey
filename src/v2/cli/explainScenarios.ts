@@ -65,7 +65,8 @@ export function scenarioSummary(seed = 'demo-1'): string {
   for (const s of SCENARIOS) {
     const engine = scenarioEngine(seed);
     const r = runSynthetic(engine, s.id, s.respondent());
-    const perStage = r.snapshot.trace.reduce<Record<string, number>>((m, t) => ((m[String(t.stage)] = (m[String(t.stage)] ?? 0) + 1), m), {});
+    const perStage: Record<string, number> = {};
+    for (const t of r.snapshot.trace) perStage[String(t.stage)] = (perStage[String(t.stage)] ?? 0) + 1;
     const by = (keep: (c: AdaptiveReport['careers'][number]) => boolean): string => r.report.careers.filter(keep).map((c) => c.name).join(', ') || 'none';
     lines.push(`${s.id} - ${s.description}`);
     const mix = questionMix(r.report);

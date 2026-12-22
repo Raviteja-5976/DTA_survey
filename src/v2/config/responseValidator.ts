@@ -78,6 +78,7 @@ type SameValues<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : fal
 const SUPPORTED_STATUSES = Object.freeze(['answered', 'skipped'] as const);
 
 /** Fails to compile if SUPPORTED_STATUSES and the contract's ResponseStatus ever differ. */
+// biome-ignore lint/correctness/noUnusedVariables: compile-time check only
 const STATUSES_MATCH_CONTRACT: SameValues<(typeof SUPPORTED_STATUSES)[number], ResponseStatus> = true;
 
 /** What an answer to each question type consists of, for messages. */

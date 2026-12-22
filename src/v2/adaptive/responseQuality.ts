@@ -37,7 +37,7 @@
  * tests/v2/adaptive/responseQuality.test.ts are separated (seeded random answers mostly withheld or
  * tentative; consistent, unusual-but-consistent, selective-within-area and both-sides work-style
  * answers never inconclusive). Synthetic separation is not evidence that the rules work for real
- * students. Anna must approve or replace them (decision RQ-1 in docs/V2_RESPONSE_QUALITY.md) before any pilot.
+ * students. Anna must approve or replace them (decision RQ-1 in docs/v2/V2_RESPONSE_QUALITY.md) before any pilot.
  */
 
 import type { AdaptiveEngine, SessionSnapshot } from './engine.ts';
